@@ -287,5 +287,6 @@ else if(G?.phase==='res'&&e.key==='Enter'&&!e.repeat){e.preventDefault();if(docu
 $('#skip').onclick=()=>{if(!FLIGHT.win||FLIGHT.skipped)return;FLIGHT.skipped=1;FLIGHT.win=performance.now()-17.6e3;SND.hush();SND.play('end',99);FLIGHT.finish()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
 const boot=async d=>{try{await loadDay()}catch(e){app.innerHTML=`${LOGO}<p class="mid lead">Today's questions didn't load. Check your connection and refresh.</p>`;return}
-const g=d?.G||store.game;G=g&&g.phase!=='end'&&(g.day===DAY||g.demo)&&g.deal.flat().every(c=>CATS[c])&&(g.demo||FINALS[g.final])?g:null;if(store.game&&!G)store.game=null;render();loadWorld();sendGames();if(location.hash==='#ending'&&!G)demo()};hot?.ready?hot.ready(boot):boot(hot?.data);
+/* a refresh always lands on the home screen. A game in progress waits behind Keep playing. */
+const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.phase!=='end'&&g.day===DAY&&g.deal.flat().every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();loadWorld();sendGames();if(location.hash==='#ending'&&!G)demo()};hot?.ready?hot.ready(boot):boot(hot?.data);
 }
