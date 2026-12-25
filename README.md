@@ -1,6 +1,18 @@
 # Globeardy
 
-Trivia against the world. Five rounds, then one last question you bet on. Right answers fly a plane around the Earth. A perfect game leaves it.
+Trivia against the world. Five rounds, then one last question you bet on. You start at the South Pole and fly north as you win.
+
+| Finish with | You reach | Badge |
+| --- | --- | --- |
+| $200 | Argentina | Common |
+| $1,000 | Rio de Janeiro | Uncommon |
+| $2,000 | The Pyramids | Rare |
+| $3,000 | Mount Everest | Epic |
+| $4,000 | Tokyo | Legendary |
+| $5,000 | The North Pole | Mythic |
+| Every $1,000 question and the last one | The galaxy | Perfect game |
+
+Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
 
 ## Changing things
 
@@ -20,11 +32,11 @@ There is no build step. To run it locally: `python3 -m http.server`, then open h
 
 Every day has its own file, like `questions/2026-12-26.txt`. Players get the file for the date where they are.
 
-- 25 categories, a blank line between them. Each is a name, then five questions from $200 to $1,000: `question|answer|another answer to accept`
-- `=== ONE IN 8 BILLION ===`, then five last questions: `category|question|answer`
+- 50 categories, a blank line between them. Each is a name, then five questions from $200 to $1,000: `question|answer|another answer to accept`
+- `=== ONE IN 8 BILLION ===`, then at least two last questions: `category|question|answer`
 - `=== WRONG GUESSES ===`, then wrong answers people are likely to type, so autocorrect doesn't turn them into the right one
 
-Players get five games a day. The first is that day's brand new file. The rest are dealt from `questions/backup.txt` and the past week's files, always with categories they haven't had that day, and a question someone has been asked never comes back. Only add to the end of the category list in `backup.txt`, never reorder it, so the game remembers what people have played.
+Players get two games a day, with 25 different categories in each. Everything starts over at midnight where they are: questions, games, best score and world ranking. If a day's file is missing or short, the game fills in from `questions/backup.txt`. Only add to the end of its category list, never reorder it.
 
 To try things out, open the site with `#test` on the end of the address: unlimited games, and scores aren't saved.
 

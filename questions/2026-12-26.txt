@@ -12,7 +12,7 @@ The bounty hunter in Metroid|Samus|samus aran
 The raccoon who keeps you in debt in Animal Crossing|Tom Nook|nook
 The 1995 headset flop that showed everything in red|Virtual Boy
 
-Big cities
+Cities
 The city with Times Square|New York|new york city|nyc
 The Windy City|Chicago
 The city with the tallest building in the world|Dubai
@@ -33,42 +33,42 @@ The Canadian who sang Complicated|Avril Lavigne|avril
 The New Zealander who sang Royals|Lorde
 The band Gwen Stefani sang for before going solo|No Doubt
 
-Gross stuff
+Biology
 What runs out of your nose when you have a cold|Snot|mucus|boogers
 The hair bugs that shut down classrooms|Lice|head lice|louse
 The long flat parasite that can live in your gut|Tapeworm|tapeworms
 The medical word for bad breath|Halitosis
 The animal whose gut makes ambergris, used in perfume|Sperm whale|whale
 
-Heists and crooks
+Crime
 The outlaw couple killed in their car in 1934|Bonnie and Clyde
 The Chicago gangster who went down for taxes|Al Capone|capone
 The painting stolen from the Louvre in 1911|Mona Lisa
 The hijacker who parachuted away with the ransom in 1971|D.B. Cooper|dan cooper|cooper
 The con man whose name is now a type of scam|Charles Ponzi|ponzi
 
-Bad luck
+Superstitions
 The unlucky number hotels skip on their floors|13
 The animal you don't want crossing your path|Black cat|cat
 How many years of bad luck you get for breaking a mirror|7
 What you throw over your left shoulder after spilling it|Salt
 The unlucky number in Japan and China, because it sounds like death|4
 
-Farm life
+Farm animals
 A baby cow|Calf
 The bird that wakes everyone up|Rooster|cock|cockerel
 What you get when a donkey and a horse have a baby|Mule|hinny
 An adult female pig|Sow
 The black and white dairy cow breed|Holstein|holstein friesian|friesian
 
-Coffee order
+Coffee
 Espresso with a lot of steamed milk|Latte|cafe latte
 Espresso watered down with hot water|Americano
 The foamy one named after monks|Cappuccino
 Ice cream drowned in espresso|Affogato
 The milky espresso Australia and New Zealand both claim|Flat white
 
-Wild West
+The Wild West
 The person who herds cattle on horseback|Cowboy|cowboys
 The person who wears the star badge and runs the town|Sheriff
 The outlaw shot dead at about 21, born Henry McCarty|Billy the Kid
@@ -103,14 +103,14 @@ The element diamonds are made of|Carbon
 The element with the symbol Pb|Lead
 The element with the symbol W|Tungsten|wolfram
 
-Tech giants
+Tech companies
 The company that makes the iPhone|Apple
 The company that makes Windows|Microsoft
 The company that started as Jeff Bezos' online bookstore|Amazon
 The Korean company that makes Galaxy phones|Samsung
 What Google was called before it was Google|BackRub|back rub
 
-Cat people
+Cats
 The sound a happy cat makes|Purr|purring
 The orange cartoon cat who loves lasagna|Garfield
 The plant that makes cats lose their minds|Catnip
@@ -159,7 +159,7 @@ The kid with the football-shaped head|Arnold|hey arnold
 The kid who's half ghost|Danny Phantom|danny|danny fenton
 The last airbender|Aang|avatar aang
 
-Big words
+Vocabulary
 An animal doctor|Veterinarian|vet
 The fear of small spaces|Claustrophobia
 What you are if you can use both hands equally well|Ambidextrous
@@ -173,6 +173,181 @@ Kurt Cobain's band|Nirvana
 The Canadian trio that made Tom Sawyer|Rush
 Thom Yorke's band|Radiohead
 
+Shrek
+Where Shrek lives|Swamp|a swamp|his swamp
+His sidekick who never shuts up|Donkey
+The princess he marries|Fiona|princess fiona
+The tiny lord who wants to be king|Lord Farquaad|farquaad
+The gingerbread man's nickname|Gingy
+
+Pixar
+The little clownfish everyone is looking for|Nemo
+The one where an old man ties balloons to his house|Up
+The one about a rat who can cook|Ratatouille
+The one that takes place inside a girl's emotions|Inside Out
+The last name of the family in The Incredibles|Parr
+
+90s toys
+The water gun you had to pump|Super Soaker
+The little stuffed animals full of beans|Beanie Babies|beanie baby
+The furry robot that talked in the middle of the night|Furby|furbies
+The bracelet you whacked onto your wrist|Slap bracelet|snap bracelet|slap bracelets
+The cardboard discs you flipped with a slammer|Pogs|pog
+
+Arcade
+The yellow guy running from ghosts|Pac-Man
+The ape who throws barrels|Donkey Kong
+Rows of aliens creep down the screen in this one|Space Invaders
+The one where you help a frog cross the road|Frogger
+The fighting game with Ryu and Ken|Street Fighter
+
+Open world games
+The series where you steal cars and annoy the police|Grand Theft Auto|gta
+The one with dragons and a Dragonborn|Skyrim
+The cowboy series starring Arthur Morgan and John Marston|Red Dead Redemption|red dead
+The one about Geralt the monster hunter|The Witcher
+The thumbs-up mascot of the Fallout games|Vault Boy|pip boy
+
+Canadian culture
+The little round doughnuts from Tim Hortons|Timbits|timbit
+What Canadians call a knit winter hat|Toque|tuque
+The red potato chip flavour Americans don't get|Ketchup
+What milk comes in, in Ontario|Bags|bag|a bag|plastic bags
+The cocktail made with Clamato|Caesar|bloody caesar
+
+Air travel
+The little book you can't leave the country without|Passport
+What it's called when your body is in the wrong time zone|Jet lag
+A flight that leaves at night and lands in the morning|Red-eye|redeye
+The code for Toronto Pearson|YYZ
+The colour of a plane's black box|Orange
+
+Camping
+What you sleep in|Tent
+Marshmallow, chocolate and graham crackers|S'mores
+The thing that always points north|Compass
+The bed you hang between two trees|Hammock
+The itchy plant with three leaves|Poison ivy
+
+Boats
+You drop it to stay in place|Anchor
+The front|Bow
+The right side when you're facing forward|Starboard
+The unit used for speed at sea|Knot|knots
+The kitchen|Galley
+
+Astronomy
+It got kicked out of the planet club in 2006|Pluto
+When the Moon blocks the Sun|Eclipse|solar eclipse
+What a shooting star really is|Meteor|meteoroid
+The comet that comes by about every 76 years|Halley's Comet|halleys|halley
+Saturn's biggest moon|Titan
+
+Royals
+The British queen who reigned for 70 years|Elizabeth II|elizabeth|queen elizabeth|elizabeth the second
+The English king with six wives|Henry VIII|henry the eighth|king henry|henry
+The French queen people say told the poor to eat cake|Marie Antoinette
+The king of Macedon they call the Great|Alexander|alexander the great
+The Sun King who built up Versailles|Louis XIV|louis the fourteenth|louis
+
+Ancient Rome
+They fought in the arena|Gladiators|gladiator
+The white sheet everybody wore|Toga
+The giant stone arena in Rome|Colosseum|coliseum
+He was stabbed on the Ides of March|Julius Caesar
+The twins raised by a wolf|Romulus and Remus
+
+Greek heroes
+The strongest one|Hercules|heracles
+His only weak spot was his heel|Achilles
+The city fooled by a wooden horse|Troy
+He flew too close to the Sun|Icarus
+It took him ten years to sail home from the war|Odysseus|ulysses
+
+Painters
+He cut off part of his ear|Vincent van Gogh|van gogh
+He painted soup cans|Andy Warhol|warhol
+He painted melting clocks|Salvador Dalí|dali
+He painted his water lilies over and over|Claude Monet|monet
+He painted The Scream|Edvard Munch|munch
+
+Sayings
+An apple a day keeps this person away|Doctor
+The early bird gets this|Worm
+Don't count these before they hatch|Chickens|chicken|eggs
+A rolling stone doesn't gather any of this|Moss
+A stitch in time saves this many|Nine
+
+Foreign languages
+Hello, in Spanish|Hola
+Thank you, in French|Merci
+It means both hi and bye in Italian|Ciao
+Thank you, in Japanese|Arigato
+The Hindi greeting you say with your palms together|Namaste
+
+Fitness
+The six-pack muscles|Abs|abdominals
+The muscle you flex to show off your arms|Biceps|bicep
+You do it lying down, pushing a bar off your chest|Bench press|bench
+A push-up and a jump mashed into one awful exercise|Burpee|burpees
+The muscle at the back of your thigh|Hamstring|hamstrings
+
+Nuts
+The one they give out at baseball games|Peanut|peanuts
+The green one you pry open|Pistachio|pistachios
+The one in Nutella|Hazelnut|hazelnuts
+The one marzipan is made from|Almond|almonds
+The one in classic pesto|Pine nut|pine nuts
+
+Chinese food
+The dessert with advice inside|Fortune cookie|fortune cookies
+The salty brown stuff in little packets|Soy sauce|soya sauce
+White blocks made from soybeans|Tofu|bean curd
+The general who got a chicken dish named after him|General Tso|tso
+The brunch of little steamed plates on carts|Dim sum
+
+Britain
+What comes with the fish|Chips|fries
+The famous bell in London's clock tower|Big Ben
+What Londoners call the subway|The Tube|underground|the underground
+The nickname of the British flag|Union Jack
+The street where the prime minister lives|Downing Street|downing
+
+Japan
+The sport with enormous wrestlers|Sumo|sumo wrestling
+The traditional robe|Kimono
+The art of folding paper|Origami
+The three-line poem|Haiku
+The Japanese name for the bullet train|Shinkansen
+
+Australia
+It hops around with a baby in its pouch|Kangaroo
+The sleepy one that eats eucalyptus|Koala
+The salty brown spread people put on toast|Vegemite
+The wild dog|Dingo
+The giant red rock in the middle of the country|Uluru|ayers rock
+
+New York
+The big green lady in the harbour|Statue of Liberty|lady liberty
+The street famous for its musicals|Broadway
+The huge park in Manhattan|Central Park
+The building King Kong climbs|Empire State Building|empire state
+The borough where the Yankees play|The Bronx
+
+Famous dogs
+Charlie Brown's beagle|Snoopy
+The collie who's always saving Timmy|Lassie
+Dorothy's little dog|Toto
+The dog who drinks martinis on Family Guy|Brian|brian griffin
+The loyal Japanese dog who waited at the train station|Hachiko|hachi
+
+Love and romance
+February 14|Valentine's Day|valentines
+The baby with the bow and arrow|Cupid
+The trip right after the wedding|Honeymoon
+The Greek goddess of love|Aphrodite
+The Italian city where Romeo and Juliet takes place|Verona
+
 === ONE IN 8 BILLION ===
 Mountains|Measured from its base on the ocean floor, it's the tallest mountain on Earth|Mauna Kea
 Philosophy|The philosopher sentenced to death by drinking hemlock|Socrates
@@ -181,4 +356,4 @@ Plants|The plant that counts to two before it snaps shut|Venus flytrap|venus fly
 Equations|Euler's most famous equation: e to the power of i pi, plus 1, equals this|0
 
 === WRONG GUESSES ===
-chandler, joey, monica, rachel, phoebe, george, kramer, elaine, costanza, funke, central perk, luigi, wario, donkey kong, link, zelda, isabelle, wii u, game boy, boston, abu dhabi, doha, cairo, athens, hanoi, bangkok, pancake, honey, butter, french toast, omelette, frittata, madonna, katy perry, beyonce, shania twain, kesha, adele, paramore, blondie, fleas, ticks, bedbugs, hookworm, squid, seal, beaver, dillinger, gotti, luciano, the scream, starry night, madoff, black dog, crow, raven, pepper, sugar, lamb, goat, hen, turkey, zebra, donkey, jersey, angus, mocha, macchiato, espresso, frappe, cortado, bandit, marshal, jesse james, butch cassidy, doc holliday, calamity jane, hockey, luge, bobsled, kenya, cuba, lebron james, shaquille, lakers, celtics, zombie, ghost, frankenstein, goblin, troll, hydrogen, neon, silver, copper, iron, tin, zinc, titanium, google, sony, nokia, intel, ebay, yahoo, meow, tom, felix, persian, siamese, ragdoll, bengal, errol, scabbers, soccer, dementor, gringotts, kreacher, sirius black, cuba, jamaica, iceland, borneo, bali, tahiti, puerto rico, cheerios, cocoa puffs, froot loops, corn flakes, tesla, marconi, franklin, bill gates, steve jobs, canada, china, albania, egypt, israel, cyprus, algeria, plankton, squidward, doug, recess, timmy turner, korra, zuko, dentist, agoraphobia, bilingual, etymology, zoology, telepathy, rolling stones, the who, queen, pink floyd, pearl jam, foo fighters, coldplay, blur, oasis, everest, k2, kilimanjaro, plato, aristotle, seneca, iraq, turkey, russia, azerbaijan, pitcher plant, sundew
+chandler, joey, monica, rachel, phoebe, george, kramer, elaine, costanza, funke, central perk, luigi, wario, donkey kong, link, zelda, isabelle, wii u, game boy, boston, abu dhabi, doha, cairo, athens, hanoi, bangkok, pancake, honey, butter, french toast, omelette, frittata, madonna, katy perry, beyonce, shania twain, kesha, adele, paramore, blondie, fleas, ticks, bedbugs, hookworm, squid, seal, beaver, dillinger, gotti, luciano, the scream, starry night, madoff, black dog, crow, raven, pepper, sugar, lamb, goat, hen, turkey, zebra, donkey, jersey, angus, mocha, macchiato, espresso, frappe, cortado, bandit, marshal, jesse james, butch cassidy, doc holliday, calamity jane, hockey, luge, bobsled, kenya, cuba, lebron james, shaquille, lakers, celtics, zombie, ghost, frankenstein, goblin, troll, hydrogen, neon, silver, copper, iron, tin, zinc, titanium, google, sony, nokia, intel, ebay, yahoo, meow, tom, felix, persian, siamese, ragdoll, bengal, errol, scabbers, soccer, dementor, gringotts, kreacher, sirius black, cuba, jamaica, iceland, borneo, bali, tahiti, puerto rico, cheerios, cocoa puffs, froot loops, corn flakes, tesla, marconi, franklin, bill gates, steve jobs, canada, china, albania, egypt, israel, cyprus, algeria, plankton, squidward, doug, recess, timmy turner, korra, zuko, dentist, agoraphobia, bilingual, etymology, zoology, telepathy, rolling stones, the who, queen, pink floyd, pearl jam, foo fighters, coldplay, blur, oasis, everest, k2, kilimanjaro, plato, aristotle, seneca, iraq, turkey, russia, azerbaijan, pitcher plant, sundew, cave, bog, charming, puss in boots, coco, soul, cars, wall e, brave, nerf, polly pocket, yo yo, lite brite, galaga, asteroids, centipede, mortal kombat, tekken, fallout, elden ring, assassins creed, oblivion, timmies, beanie, touque, vinegar, dill pickle, jugs, cartons, martini, visa, boarding pass, red, black, yellow, cabin, sleeping bag, brownie, poison oak, sumac, stern, port, aft, hull, rudder, mile, mast, neptune, mercury, asteroid, comet, satellite, europa, ganymede, victoria, charles, diana, anne boleyn, napoleon, caesar, nero, brutus, augustus, spartacus, robe, tunic, sparta, perseus, theseus, hector, zeus, daedalus, picasso, monet, manet, matisse, renoir, da vinci, dentist, seven, ten, ducks, dust, adios, gracias, bonjour, bonsoir, prego, grazie, konnichiwa, sayonara, triceps, quads, calves, squat, deadlift, plank, lunge, walnut, cashew, pecan, macadamia, spring roll, egg roll, wonton, dumplings, hoisin, brunch, mushy peas, buckingham, tower bridge, metro, abbey road, baker street, judo, karate, yukata, ninja, manga, sonnet, wallaby, wombat, platypus, emu, marmite, ayres, outback, times square, chrysler building, brooklyn, queens, harlem, staten island, scooby, goofy, stewie, benji, balto, halloween, venus, hera, athena, rome, venice, florence, milan

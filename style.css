@@ -74,3 +74,13 @@ body.space{--bg:#060b1e;--ink:#fff;--soft:#26305c;--mute:#c5cdee;transition:back
 @media(max-height:620px){.row button{height:40px}#ans{height:46px}.board{gap:6px}.tile{height:40px}.q{min-height:64px}}
 .tile.gone{background:#ffffff14;color:#ffffff40;text-decoration:line-through;animation:none}
 .big.done{display:grid;place-items:center;opacity:.55}
+.track{display:flex;gap:4px;margin-bottom:6px}.track i{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--f),#7f9aa555 var(--f))}.track i:first-child{flex:.5}
+.next{font-size:14px;font-weight:700;margin-bottom:9px;color:#c3e6ee}.wag .track{margin:0}
+#trk{margin:8px 0 6px}
+.badge{display:inline-block;background:var(--c);color:#fff;border-radius:12px;padding:6px 18px 8px;font-family:var(--d);font-weight:400;font-size:22px;line-height:1.1;animation:pop .5s backwards cubic-bezier(.3,1.9,.6,1)}.badge small{display:block;font:700 14px Figtree,sans-serif}
+.award{background:var(--c);color:#fff;border-radius:20px;padding:16px 20px 18px;margin:12px 0 18px;text-align:center;animation:pop .5s backwards cubic-bezier(.3,1.6,.6,1)}.award small{display:block;font-weight:700;font-size:17px}.award b{display:block;font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,46px);line-height:1.08;margin:2px 0 6px}.award span{display:block;font-weight:700;font-size:15px;text-wrap:balance}
+.award.gold{background:linear-gradient(160deg,#fff0a0,#ffc928 45%,#f09a00);color:#3a2300}
+.stats h2{margin:22px 0 8px;font-size:26px}.stats h3{font-size:17px;margin:14px 0 4px}
+.srow{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:6px}.srow b{font-family:var(--d);font-weight:400;font-size:22px;flex:1}.srow .small{text-align:right;color:var(--ink)}.chip{background:var(--c);color:#fff;font-weight:700;font-size:14px;border-radius:7px;padding:4px 9px;white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:4px 0 12px}.nums b{display:block;font-family:var(--d);font-weight:400;font-size:36px;line-height:1.1}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.badges div{background:var(--c);color:#fff;border-radius:12px;padding:9px 12px;display:flex;gap:11px;align-items:center;line-height:1.2;font-weight:700}.badges b{font-family:var(--d);font-weight:400;font-size:28px;min-width:20px;text-align:center}.badges small{font-weight:500;font-size:13px}.badges .off{background:var(--soft);color:var(--mute)}

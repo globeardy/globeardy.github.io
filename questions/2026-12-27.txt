@@ -5,28 +5,28 @@ The talking tree|Groot
 Black Widow's real name|Natasha Romanoff|natasha|natalia romanova
 Deadpool's real name|Wade Wilson
 
-Star signs
+Zodiac signs
 The sign with the crab|Cancer
 The sign with the twins|Gemini
 The sign with the scales|Libra
 The archer|Sagittarius
 The water bearer|Aquarius
 
-Pasta night
+Pasta
 The long skinny one you eat with meatballs|Spaghetti
 The one layered flat with sauce and cheese|Lasagna|lasagne
 The tubes cut on an angle, named after pens|Penne
 The bow ties|Farfalle
 The ones named after little ears|Orecchiette
 
-Final bosses
+Video game villains
 The spiky turtle king who keeps kidnapping Peach|Bowser|king koopa
 Sonic's round, mustached enemy|Dr. Eggman|eggman|robotnik|dr robotnik|doctor eggman
 Link's big enemy|Ganon|ganondorf
 The computer in Portal who promises you cake|GLaDOS
 The long silver-haired villain in Final Fantasy VII|Sephiroth
 
-Hockey night
+Hockey
 What the goalie is protecting|Net|the goal|goal
 Three goals by one player in a game|Hat trick
 The Great One|Wayne Gretzky|gretzky
@@ -68,7 +68,7 @@ The crumbly one in a Greek salad|Feta
 The blue one from Italy|Gorgonzola
 The squeaky one from Cyprus you can grill|Halloumi
 
-Poker night
+Poker
 How many cards are in a deck, no jokers|52
 Five cards of the same suit|Flush
 Three of one card and two of another|Full house|boat
@@ -82,7 +82,7 @@ He reached the top of Everest with Tenzing Norgay|Edmund Hillary|hillary
 His ship Endurance got crushed by Antarctic ice|Ernest Shackleton|shackleton
 The first person to lead a team to the South Pole|Roald Amundsen|amundsen
 
-Under the sea
+Sea life
 The one that walks sideways and pinches|Crab|crabs
 The smart one that does flips and clicks|Dolphin|dolphins
 The biggest animal that has ever lived|Blue whale
@@ -117,14 +117,14 @@ The white marble tomb in Agra, India|Taj Mahal
 The city carved into pink rock in Jordan|Petra
 The giant temple on Cambodia's flag|Angkor Wat|angkor
 
-Old school anime
+Classic anime
 The show with Goku and the Super Saiyans|Dragon Ball Z|dragon ball|dbz
 The schoolgirl who fights evil by moonlight|Sailor Moon|usagi
 The show about duelling with trading cards|Yu-Gi-Oh|yugioh
 The 1988 movie with the red motorcycle in Neo-Tokyo|Akira
 The space bounty hunter show starring Spike Spiegel|Cowboy Bebop|bebop
 
-Space race
+The space race
 The American space agency|NASA
 The year people first walked on the Moon|1969
 The first person in space|Yuri Gagarin|gagarin
@@ -138,7 +138,7 @@ The Scottish one with the three witches|Macbeth
 The one with the jealous general and Iago|Othello
 The mischievous fairy in A Midsummer Night's Dream|Puck|robin goodfellow
 
-Spicy
+Spicy food
 The green pepper on nachos|Jalapeño|jalapenos
 The green paste next to your sushi|Wasabi
 The hot sauce with the rooster on the bottle|Sriracha

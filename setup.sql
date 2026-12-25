@@ -1,5 +1,6 @@
--- Globeardy scores. Run once in Supabase (SQL editor). Safe to run again.
--- The public key can't read or write these tables. It can only call the two functions at the bottom.
+-- Globeardy scores. Run in Supabase (SQL editor). Safe to run again.
+-- The public key can't read or write these tables. It can only call daily_stats and submit_daily.
+-- Rankings are per day: every day starts from zero. Old games are kept in public.games but never ranked against.
 
 create table if not exists public.games (
   id uuid primary key,
@@ -8,36 +9,28 @@ create table if not exists public.games (
   score int not null,
   created_at timestamptz not null default now()
 );
-create index if not exists games_player_time on public.games (player, created_at);
+alter table public.games add column if not exists day date;
+create index if not exists games_player_day on public.games (player, day);
 
--- Running count of scores after each round, so ranking stays fast however many people play.
-create table if not exists public.tally (
+-- Running count of scores after each round, per day, so ranking stays fast however many people play.
+create table if not exists public.daily_tally (
+  day date not null,
   round smallint not null,
   score int not null,
   n bigint not null default 0,
-  primary key (round, score)
+  primary key (day, round, score)
 );
 
 alter table public.games enable row level security;
-alter table public.tally enable row level security;
-revoke all on public.games, public.tally from anon, authenticated;
+alter table public.daily_tally enable row level security;
+revoke all on public.games, public.daily_tally from anon, authenticated;
 
-create or replace function public.world_stats() returns jsonb
-language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object(
-    'games', coalesce((select sum(n) from public.tally where round = 6), 0),
-    'rounds', (select jsonb_agg(coalesce(
-        (select jsonb_agg(jsonb_build_array(t.score, t.n) order by t.score) from public.tally t where t.round = r), '[]'::jsonb) order by r)
-      from generate_series(1, 6) r));
-$$;
-
--- Takes what the player picked, works the score out here, stores it, and returns how everyone else did.
-create or replace function public.submit_game(p_game uuid, p_player uuid, p_picks jsonb) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare
-  before jsonb; total int := 0; totals int[] := '{}'; pick jsonb; tier int; bet int; good boolean; added int;
+-- Works out the score after each of the six questions, and refuses anything the game wouldn't allow.
+create or replace function public.game_totals(p_picks jsonb) returns int[]
+language plpgsql immutable set search_path = '' as $$
+declare total int := 0; totals int[] := '{}'; pick jsonb; bet int; good boolean;
 begin
-  if p_game is null or p_player is null or p_picks is null or jsonb_typeof(p_picks) <> 'array' or jsonb_array_length(p_picks) <> 6 then
+  if p_picks is null or jsonb_typeof(p_picks) <> 'array' or jsonb_array_length(p_picks) <> 6 then
     raise exception 'bad game' using errcode = '22023';
   end if;
   for i in 0..5 loop
@@ -48,8 +41,7 @@ begin
     good := (pick ->> 'ok')::boolean;
     if i < 5 then
       if coalesce(pick ->> 't', '') !~ '^[0-4]$' then raise exception 'bad tile' using errcode = '22023'; end if;
-      tier := (pick ->> 't')::int;
-      total := total + case when good then 1 else -1 end * (tier + 1) * 200;
+      total := total + case when good then 1 else -1 end * ((pick ->> 't')::int + 1) * 200;
     else
       if coalesce(pick ->> 'bet', '') !~ '^[0-9]{1,4}$' then raise exception 'bad bet' using errcode = '22023'; end if;
       bet := (pick ->> 'bet')::int;
@@ -62,23 +54,45 @@ begin
     end if;
     totals := totals || total;
   end loop;
+  return totals;
+end $$;
 
-  if (select count(*) from public.games g where g.player = p_player and g.created_at > now() - interval '1 hour') >= 60 then
-    raise exception 'slow down' using errcode = '22023';
+create or replace function public.daily_stats(p_day date) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'games', coalesce((select sum(n) from public.daily_tally where day = p_day and round = 6), 0),
+    'rounds', (select jsonb_agg(coalesce(
+        (select jsonb_agg(jsonb_build_array(t.score, t.n) order by t.score) from public.daily_tally t where t.day = p_day and t.round = r), '[]'::jsonb) order by r)
+      from generate_series(1, 6) r));
+$$;
+
+-- Stores a finished game and returns how everyone else did that day. Two games a day per player.
+create or replace function public.submit_daily(p_game uuid, p_player uuid, p_day date, p_picks jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare before jsonb; totals int[]; added int; utc date := (now() at time zone 'utc')::date;
+begin
+  if p_game is null or p_player is null or p_day is null or p_day < utc - 2 or p_day > utc + 1 then
+    raise exception 'bad game' using errcode = '22023';
   end if;
-
-  before := public.world_stats();
-  insert into public.games (id, player, picks, score) values (p_game, p_player, p_picks, total) on conflict (id) do nothing;
+  totals := public.game_totals(p_picks);
+  before := public.daily_stats(p_day);
+  if exists (select 1 from public.games g where g.id = p_game) then return before; end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_player::text, 0));
+  if (select count(*) from public.games g where g.player = p_player and g.day = p_day) >= 2 then
+    raise exception 'two games a day' using errcode = '22023';
+  end if;
+  insert into public.games (id, player, picks, score, day) values (p_game, p_player, p_picks, totals[6], p_day) on conflict (id) do nothing;
   get diagnostics added = row_count;
   if added = 1 then
-    insert into public.tally as t (round, score, n)
-      select i, totals[i], 1 from generate_series(1, 6) i
-      on conflict (round, score) do update set n = t.n + 1;
+    insert into public.daily_tally as t (day, round, score, n)
+      select p_day, i, totals[i], 1 from generate_series(1, 6) i
+      on conflict (day, round, score) do update set n = t.n + 1;
   end if;
   return before;
 end $$;
 
-revoke all on function public.world_stats() from public;
-revoke all on function public.submit_game(uuid, uuid, jsonb) from public;
-grant execute on function public.world_stats() to anon, authenticated;
-grant execute on function public.submit_game(uuid, uuid, jsonb) to anon, authenticated;
+revoke all on function public.game_totals(jsonb) from public, anon, authenticated;
+revoke all on function public.daily_stats(date) from public;
+revoke all on function public.submit_daily(uuid, uuid, date, jsonb) from public;
+grant execute on function public.daily_stats(date) to anon, authenticated;
+grant execute on function public.submit_daily(uuid, uuid, date, jsonb) to anon, authenticated;

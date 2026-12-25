@@ -1,18 +1,18 @@
-Jock stuff
+Sports
 How many players one basketball team has on the court|5
 A perfect score in ten-pin bowling|300
 The tennis major played on grass|Wimbledon
 The Canadian city that hosted the 1976 Summer Olympics|Montreal
 Fencing has three weapons: foil, épée and this one|Sabre|saber
 
-Movie night
+Movies
 The toy cowboy in Toy Story|Woody
 The 1997 movie where the ship sinks and Jack doesn't fit on the door|Titanic
 The director of Jaws, E.T. and Jurassic Park|Steven Spielberg|spielberg
 The hotel in The Shining|Overlook Hotel|overlook|the overlook
 The first movie to win Best Picture at the Oscars|Wings
 
-Hungry
+Food
 The main ingredient in guacamole|Avocado|avocados
 A dip made from chickpeas and tahini|Hummus|houmous
 The Italian dessert with coffee-soaked ladyfingers|Tiramisu
@@ -26,28 +26,28 @@ The smallest country in the world|Vatican City|vatican
 The only country whose flag isn't a rectangle or a square|Nepal
 The country with the most time zones, counting overseas territories|France
 
-Headphones on
+Music
 The instrument with 88 keys|Piano
 Freddie Mercury sang lead for this band|Queen
 Slim Shady is another name for this rapper|Eminem|marshall mathers
 Nirvana's drummer, who went on to start Foo Fighters|Dave Grohl|grohl
 The composer of The Four Seasons|Vivaldi|antonio vivaldi
 
-Nerd stuff
+Science
 What H2O is better known as|Water
 The centre of an atom|Nucleus
 The metal that's liquid at room temperature|Mercury
 The unit of electrical resistance|Ohm|ohms
 How many elements are on the periodic table|118
 
-Binge watch
+TV shows
 The dad on The Simpsons|Homer|homer simpson
 The paper company on the American version of The Office|Dunder Mifflin
 The coffee shop on Friends|Central Perk
 The chemistry teacher in Breaking Bad|Walter White|heisenberg|walter|mr white
 The city where The Wire takes place|Baltimore
 
-Wild animals
+Animals
 The fastest animal on land|Cheetah
 What you call a group of lions|Pride
 The largest living bird|Ostrich
@@ -61,7 +61,7 @@ The princess Link keeps saving|Zelda|princess zelda
 The Umbrella Corporation is the villain in this horror series|Resident Evil
 The 1998 shooter set at the Black Mesa lab|Half-Life|half life
 
-Old news
+History
 The first president of the United States|George Washington|washington
 The wall that came down in 1989|Berlin Wall|berlin
 The queen of Egypt tied to Caesar and Mark Antony|Cleopatra
@@ -75,21 +75,21 @@ The smallest province|Prince Edward Island|pei|prince edward
 The largest province|Quebec
 He won a Nobel Prize for discovering insulin in Toronto|Frederick Banting|banting|macleod|john macleod
 
-Logos and brands
+Brands
 The fast food chain with golden arches|McDonald's|mcdonalds
 The Swedish furniture store with the meatballs|IKEA
 The shoe brand named after the Greek goddess of victory|Nike
 The tire company that hands out restaurant stars|Michelin
 The shoe brand started by the Adidas founder's brother|Puma
 
-Game day
+Sports basics
 How many points a touchdown is worth before the extra point|6
 How many holes are in a full round of golf|18
 The boxer known as The Greatest|Muhammad Ali|ali|muhammad|cassius clay|cassius
 One under par on a golf hole|Birdie
 The coach the Super Bowl trophy is named after|Vince Lombardi|lombardi
 
-Body parts
+Human body
 The organ that pumps blood|Heart
 The body's largest organ|Skin
 The coloured part of the eye|Iris
@@ -103,14 +103,14 @@ The cat who can never catch Jerry|Tom
 The studio that made Spirited Away|Studio Ghibli|ghibli
 The state South Park is in|Colorado
 
-Eat the world
+World food
 Raw fish on rice, from Japan|Sushi|nigiri
 Spicy fermented cabbage from Korea|Kimchi
 The saffron rice dish from Valencia, Spain|Paella
 Raw fish cured in lime juice, the national dish of Peru|Ceviche|cebiche
 The spongy flatbread served with Ethiopian food|Injera
 
-Spelling bee
+Words
 What you call the letters A, E, I, O and U|Vowels|vowel
 A word that means the same as another word|Synonym
 The fear of spiders|Arachnophobia
@@ -131,14 +131,14 @@ Black Panther's home country|Wakanda
 The metal on Wolverine's skeleton|Adamantium
 The name of Thor's hammer|Mjolnir
 
-Do the math
+Math
 How many sides a pentagon has|5
 12 times 12|144
 The square root of 225|15
 17 times 6|102
 23 squared|529
 
-Bookworm
+Books
 Harry Potter's school|Hogwarts
 The detective who lives at 221B Baker Street|Sherlock Holmes|sherlock|holmes
 The hobbit who carries the ring to Mordor|Frodo|frodo baggins
@@ -152,7 +152,7 @@ The brand with four rings for a logo|Audi
 The Italian brand with a bull for a logo|Lamborghini
 The brand that invented the modern three-point seat belt|Volvo
 
-Drip
+Clothing
 Pants made from denim|Jeans|jean
 The brand that makes Chuck Taylors|Converse
 The French brand with a crocodile logo|Lacoste
@@ -173,21 +173,21 @@ The dog breed in the Doge meme|Shiba Inu|shiba
 The dead app with six-second looping videos|Vine
 What the P in HTTP stands for|Protocol
 
-Foreign cash
+Money
 How many cents are in a quarter|25
 The currency of the United Kingdom|Pound|pounds|pound sterling|sterling|british pound
 The currency of Japan|Yen|japanese yen
 The currency of India|Rupee|rupees|indian rupee
 The currency of Poland|Zloty|polish zloty
 
-Bad weather
+Weather
 The coloured arc you see when sun hits rain|Rainbow
 Balls of ice that fall in a storm|Hail|hailstones
 The calm middle of a hurricane|Eye
 The tall cloud that makes thunderstorms|Cumulonimbus
 The scale used to rate tornadoes|Fujita|fujita scale|enhanced fujita|enhanced fujita scale|ef
 
-Happy hour
+Drinks
 The drink made from roasted beans|Coffee|espresso
 The spirit in a margarita|Tequila
 The spirit in a mojito|Rum|white rum
@@ -327,7 +327,7 @@ The animal that ate Captain Hook's hand|Crocodile|croc
 The real pirate born Edward Teach|Blackbeard
 Spanish silver coins were called pieces of this|Eight
 
-Gone fishing
+Fishing
 What you put on a hook|Bait|worm|worms|a worm|lure
 The bottom feeder with whiskers|Catfish
 The fish that swims upstream to spawn|Salmon
@@ -348,7 +348,7 @@ She wants a coat made of puppies|Cruella de Vil|cruella
 The one who curses Sleeping Beauty|Maleficent
 The voodoo man in The Princess and the Frog|Dr. Facilier|facilier|doctor facilier|shadow man
 
-Mob movies
+Gangster movies
 The one with an offer he can't refuse|The Godfather
 The one with Tony Montana|Scarface
 The Scorsese one narrated by Ray Liotta|Goodfellas
@@ -418,7 +418,7 @@ The black alien suit that turned on him|Venom
 Miles, the other Spider-Man, has this last name|Morales
 The newspaper run by J. Jonah Jameson|Daily Bugle|bugle
 
-Middle-earth
+Lord of the Rings
 The wizard with the grey beard|Gandalf
 The creature who calls the ring precious|Gollum|smeagol
 Frodo's gardener and best friend|Sam|samwise|samwise gamgee
@@ -439,7 +439,7 @@ The frozen waffles she can't stop eating|Eggo|eggos
 The town in Indiana|Hawkins
 The monster whose face opens like a flower|Demogorgon
 
-Springfield
+The Simpsons
 Bart's saxophone-playing sister|Lisa|lisa simpson
 The clown with his own TV show|Krusty|krusty the clown
 The guy who runs the bar|Moe|moe szyslak
@@ -481,21 +481,21 @@ The slugger nicknamed The Great Bambino|Babe Ruth|ruth
 He broke the major league colour barrier in 1947|Jackie Robinson|robinson
 The giant left field wall in Boston|Green Monster|the green monster
 
-Fight night
+Boxing and MMA
 He bit off part of Evander Holyfield's ear|Mike Tyson|tyson
 The movie boxer who runs up the steps in Philadelphia|Rocky|rocky balboa
 The quick straight punch from your lead hand|Jab
 The loud Irish UFC champion|Conor McGregor|mcgregor
 The city of the Thrilla, Ali against Frazier|Manila
 
-Bakery
+Bread
 The long skinny French one|Baguette
 The boiled one with a hole|Bagel
 The Indian flatbread cooked in a tandoor|Naan
 The dimpled Italian one soaked in olive oil|Focaccia
 The braided Jewish one|Challah
 
-Ice cream truck
+Ice cream
 The one with a whole banana in it|Banana split
 What Italians call it|Gelato
 The two guys from Vermont on the tub|Ben and Jerry's|ben jerrys|ben and jerry
@@ -509,7 +509,7 @@ The steak one from Philadelphia|Cheesesteak|philly cheesesteak
 Corned beef, Swiss, sauerkraut and rye|Reuben
 The Vietnamese one on a baguette|Banh mi
 
-Taco Tuesday
+Mexican food
 A big flour tortilla rolled up around everything|Burrito
 Tortilla chips covered in melted cheese|Nachos
 Fried dough sticks rolled in cinnamon sugar|Churros|churro
@@ -523,35 +523,35 @@ The one you carve in October|Pumpkin|pumpkins
 What the British call an aubergine|Eggplant
 What the British call a zucchini|Courgette
 
-Gas station snacks
+Snacks
 The orange ones that stain your fingers|Cheetos|cheesies
 The chips in a tube|Pringles
 Dried strips of chewy meat|Beef jerky|jerky
 The energy drink with a green claw mark|Monster|monster energy
 The corn chips shaped like little horns|Bugles
 
-Kitchen drawer
+Kitchen tools
 You flip pancakes with it|Spatula|flipper|turner
 You flatten dough with it|Rolling pin
 You shred cheese with it|Grater|cheese grater
 You drain pasta in it|Colander|strainer|sieve
 You crush spices with it in a mortar|Pestle
 
-Toolbox
+Tools
 You hit nails with it|Hammer
 The tool with a bubble that shows if a shelf is straight|Level|spirit level
 The screw head shaped like a cross|Phillips|philips|phillips head
 The bent hex tool that comes with IKEA furniture|Allen key|allen wrench|hex key
 What the British call a wrench|Spanner
 
-Bad haircuts
+Hairstyles
 Business in the front, party in the back|Mullet
 Shaved sides with a tall strip down the middle|Mohawk|mohican
 The big round style of the 1970s|Afro
 Bob Marley's hair|Dreadlocks|dreads|locs
 The super short cut Twiggy made famous|Pixie cut|pixie
 
-Dance floor
+Dance
 The stiff skirt a ballerina wears|Tutu
 Michael Jackson's backwards slide|Moonwalk
 The dramatic one from Argentina that takes two|Tango
@@ -565,7 +565,7 @@ The one with a pushy green owl|Duolingo
 The purple one where people stream games|Twitch
 The one that tells you what song is playing|Shazam
 
-Old internet
+Early internet
 The site where Tom was your first friend|MySpace
 The site whose first video was a guy at the zoo|YouTube
 The paperclip who wanted to help with your letter|Clippy
@@ -586,14 +586,14 @@ The New Mexico town with the famous 1947 crash|Roswell
 Superman's home planet|Krypton
 Spock's species|Vulcan|vulcans
 
-Clocks and calendars
+Time
 The shortest month|February
 How many days are in a leap year|366
 How many years are in a millennium|1000
 The clock that needs sunshine|Sundial
 What the G in GMT stands for|Greenwich
 
-Paint store
+Colours
 What you get from red and blue|Purple|violet
 What the C in a CMYK printer stands for|Cyan
 The blue-green named after a duck|Teal
@@ -614,7 +614,7 @@ The biggest one|Alaska
 The one with Las Vegas|Nevada
 The smallest one|Rhode Island
 
-Canada road trip
+Places in Canada
 The giant waterfalls on the American border|Niagara Falls|niagara
 The city with the Stampede|Calgary
 The walled city with the Château Frontenac|Quebec City|quebec
@@ -635,7 +635,7 @@ Half lion, half person, no nose|Sphinx|great sphinx
 Writing made of little pictures|Hieroglyphics|hieroglyphs
 The god with the jackal head|Anubis
 
-Medieval times
+The Middle Ages
 A fighter in shining armour|Knight|knights
 The water around a castle|Moat
 King Arthur's sword|Excalibur
@@ -656,14 +656,14 @@ Austin Powers' bald enemy|Dr. Evil|doctor evil
 The Soviet spy agency|KGB
 The author who created James Bond|Ian Fleming|fleming
 
-Magic show
+Magic
 What gets pulled out of the hat|Rabbit|bunny
 The word you say when you wave the wand|Abracadabra
 The escape artist who got out of straitjackets|Harry Houdini|houdini
 Penn's silent partner|Teller
 The magician who froze himself in ice in Times Square|David Blaine|blaine
 
-At the fair
+Fairs and circuses
 The ride with the painted horses|Carousel|merry go round
 The giant wheel is named after this man|Ferris|george ferris
 The pink cloud of sugar on a stick|Cotton candy|candy floss
@@ -677,7 +677,7 @@ A baby goat|Kid
 A baby swan|Cygnet
 A baby hare|Leveret
 
-Squads
+Animal groups
 A group of wolves|Pack
 A group of fish|School|shoal
 A group of geese on the ground|Gaggle
@@ -698,14 +698,14 @@ The little one that can walk on ceilings|Gecko
 The biggest lizard in the world|Komodo dragon|komodo
 The longest snake in the world|Reticulated python|python
 
-Doctor's office
+Medicine
 The picture they take of a broken bone|X-ray
 What they use to listen to your heart|Stethoscope
 The things in your throat that often get taken out|Tonsils|tonsil
 What the cuff on your arm measures|Blood pressure
 The blood type that can be given to almost anyone|O negative
 
-Science class
+Lab science
 What sodium chloride is better known as|Salt|table salt
 The smallest living unit in your body|Cell|cells
 Anything with a pH below 7|Acid|acidic
