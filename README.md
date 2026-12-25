@@ -12,7 +12,7 @@ Trivia against the world. Five rounds, then one last question you bet on. You st
 | $5,000 | The North Pole | Mythic |
 | Every $1,000 question and the last one | The galaxy | Perfect game |
 
-Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
+A right $1,000 answer pays a $200 bonus, the tailwind (`BONUS` in `game.js`, and the same number in `setup.sql`). Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
 
 ## Changing things
 

@@ -28,7 +28,7 @@ revoke all on public.games, public.daily_tally from anon, authenticated;
 -- Works out the score after each of the six questions, and refuses anything the game wouldn't allow.
 create or replace function public.game_totals(p_picks jsonb) returns int[]
 language plpgsql immutable set search_path = '' as $$
-declare total int := 0; totals int[] := '{}'; pick jsonb; bet int; good boolean;
+declare total int := 0; totals int[] := '{}'; pick jsonb; tier int; bet int; good boolean;
 begin
   if p_picks is null or jsonb_typeof(p_picks) <> 'array' or jsonb_array_length(p_picks) <> 6 then
     raise exception 'bad game' using errcode = '22023';
@@ -41,7 +41,9 @@ begin
     good := (pick ->> 'ok')::boolean;
     if i < 5 then
       if coalesce(pick ->> 't', '') !~ '^[0-4]$' then raise exception 'bad tile' using errcode = '22023'; end if;
-      total := total + case when good then 1 else -1 end * ((pick ->> 't')::int + 1) * 200;
+      tier := (pick ->> 't')::int;
+      -- a right $1,000 answer pays a $200 tailwind bonus
+      total := total + case when good then (tier + 1) * 200 + case when tier = 4 then 200 else 0 end else -(tier + 1) * 200 end;
     else
       if coalesce(pick ->> 'bet', '') !~ '^[0-9]{1,4}$' then raise exception 'bad bet' using errcode = '22023'; end if;
       bet := (pick ->> 'bet')::int;
