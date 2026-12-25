@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Top Percent</title>
+<meta name="claude:search" content="Top Percent is a quick trivia board game with five rounds. Each round deals five new categories with tiles worth 200 to 1000, and the player picks one. Right adds the value, wrong takes it away, and the final score is placed as a percentile against a simulated crowd. Bold tile grid coloured from yellow to red, in the vein of quiz show boards and Wordle-style games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#17110f,#fff);--soft:light-dark(#f1ece8,#2b2320);--mute:light-dark(#665c56,#b5aaa3);--ok:#14995a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Figtree,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background .2s;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1{font-weight:900;font-size:clamp(46px,13vw,76px);line-height:.95;letter-spacing:-.04em}
+h2{font-weight:900;font-size:clamp(25px,6.8vw,38px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.t0{--t:#ffe14d;--on:#17110f}.t1{--t:#ffbf38;--on:#17110f}.t2{--t:#ff9440;--on:#17110f}.t3{--t:#ff6a4d;--on:#17110f}.t4{--t:#d4184a;--on:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;max-width:600px;margin:auto;padding:12px 16px 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:700}
+.bar b{font-weight:900;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:22px;border-radius:5px;background:var(--soft);display:block}
+.dots i.now{box-shadow:inset 0 0 0 3px var(--ink)}.dots i.y{background:var(--ok)}.dots i.n{background:var(--ink)}
+.board{display:grid;gap:12px;margin:18px 0}
+.cat h3{font-weight:900;font-size:18px;line-height:1.2;margin-bottom:5px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tile{height:clamp(50px,8.6vh,68px);border-radius:9px;background:var(--t);color:var(--on);font-weight:900;font-size:clamp(17px,5vw,23px);letter-spacing:-.02em;display:grid;place-items:center;transition:transform .12s;animation:pop .32s backwards cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.tile:active{transform:scale(.93)}
+@media(hover:hover){button.tile:hover{transform:translateY(-3px)}}
+.big{display:block;width:100%;min-height:58px;border-radius:14px;font-weight:900;font-size:20px;background:var(--ink);color:var(--bg)}
+.alt{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.small{font-size:15px;color:var(--mute)}.mid{text-align:center;text-wrap:balance}
+</style>
+<main id="app"><h1>Top Percent</h1></main>
+<style>
+.home{justify-content:center;gap:20px}.home .demo{display:grid;gap:6px}
+.home li{margin:4px 0}.home ul{margin:0;padding-left:20px}
+.right .dots i.y{box-shadow:inset 0 0 0 3px #fff}.wrong .dots i.n{box-shadow:inset 0 0 0 3px #fff}
+#sec{font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+body.clue{background:var(--t);color:var(--on);--ink:var(--on)}body.right{background:var(--ok);color:#fff;--ink:#fff}body.wrong{background:#17110f;color:#fff;--ink:#fff}
+#time{height:8px;border-radius:9px;background:#0002;margin-top:8px}#time i{display:block;height:100%;border-radius:9px;background:var(--ink)}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:18px 0;min-height:130px}
+.q p{font-weight:700}
+#ans{height:56px;border-radius:12px;background:#fff;color:#17110f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;margin-bottom:9px;overflow:hidden;white-space:nowrap}
+#ans::after{content:"";width:3px;height:28px;margin-left:3px;background:#17110f;animation:bl 1s steps(2) infinite}@keyframes bl{to{opacity:0}}
+.keys{margin:0 -8px}.row{display:flex;gap:5px;margin-bottom:6px}.row button{flex:1;height:46px;border-radius:7px;background:#fff;color:#17110f;font-weight:700;font-size:19px;user-select:none;-webkit-user-select:none}
+.row button:active{background:#d8d0cb}.row .w{flex:1.6;font-size:15px}.row .sp{flex:3.4;font-size:15px}.row .go{background:#17110f;color:#fff}.row .go:active{background:#444}
+.pad{max-width:330px;margin:auto}.t4 .row .go{background:#17110f}
+.q.res b{font-weight:900;font-size:clamp(64px,21vw,120px);line-height:.95;letter-spacing:-.05em;display:block}
+.right .big{background:#fff;color:#17110f}.wrong .big{background:#fff;color:#17110f}
+.huge{font-weight:900;font-size:clamp(72px,24vw,136px);line-height:.88;letter-spacing:-.06em}
+.hist{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:22px}.hist i{flex:1;background:var(--soft);border-radius:4px 4px 0 0;min-height:3px}.hist i.me{background:#d4184a}
+.ax{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:4px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.path{display:grid;gap:6px;margin:12px 0}.path .tiles{gap:6px}.cell{height:38px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-weight:900;font-size:15px}
+.cell.y{background:var(--ok);color:#fff}.cell.n{background:var(--ink);color:var(--bg)}
+.end>section{margin-top:26px}.end h3{font-weight:900;font-size:21px}
+.rev{padding:11px 0;border-bottom:2px solid var(--soft)}.rev strong{font-weight:900;display:block}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#17110f;color:#fff;border:2px solid #fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;white-space:nowrap}
+@media(max-height:620px){.row button{height:40px}#ans{height:46px}.board{gap:8px;margin:10px 0}.tile{height:46px}}
+</style>
+<div id="toast" role="status" hidden></div>
+<script>{
+/* Category, then five clues worth 200, 400, 600, 800, 1000. clue|answer|also accepted */
+const CATS=`Sports
+How many players one basketball team has on the court|5
+A perfect score in ten-pin bowling|300
+The tennis major played on grass|Wimbledon
+The Canadian city that hosted the 1976 Summer Olympics|Montreal
+Fencing has three weapons: foil, épée and this one|Sabre|saber
+
+Movies
+The toy cowboy in Toy Story|Woody
+The 1997 movie where the ship sinks and Jack doesn't fit on the door|Titanic
+The director of Jaws, E.T. and Jurassic Park|Steven Spielberg|spielberg
+The hotel in The Shining|Overlook Hotel|overlook|the overlook
+The first movie to win Best Picture at the Oscars|Wings
+
+Food
+The main ingredient in guacamole|Avocado|avocados
+A dip made from chickpeas and tahini|Hummus|houmous
+The Italian dessert with coffee-soaked ladyfingers|Tiramisu
+The very expensive spice that comes from crocus flowers|Saffron
+The scale that measures how hot a pepper is|Scoville|scoville scale
+
+Geography
+The country shaped like a boot|Italy
+The longest river in Africa|Nile|nile river
+The smallest country in the world|Vatican City|vatican
+The only country whose flag isn't a rectangle or a square|Nepal
+The country with the most time zones, counting overseas territories|France
+
+Music
+The instrument with 88 keys|Piano
+Freddie Mercury sang lead for this band|Queen
+Slim Shady is another name for this rapper|Eminem|marshall mathers
+Nirvana's drummer, who went on to start Foo Fighters|Dave Grohl|grohl
+The composer of The Four Seasons|Vivaldi|antonio vivaldi
+
+Science
+What H2O is better known as|Water
+The centre of an atom|Nucleus
+The metal that's liquid at room temperature|Mercury
+The unit of electrical resistance|Ohm|ohms
+How many elements are on the periodic table|118
+
+TV
+The dad on The Simpsons|Homer|homer simpson
+The paper company on the American version of The Office|Dunder Mifflin
+The coffee shop on Friends|Central Perk
+The chemistry teacher in Breaking Bad|Walter White|heisenberg|walter|mr white
+The city where The Wire takes place|Baltimore
+
+Animals
+The fastest animal on land|Cheetah
+What you call a group of lions|Pride
+The largest living bird|Ostrich
+The echidna and this animal are the only mammals that lay eggs|Platypus|duck billed platypus
+How many hearts an octopus has|3
+
+Video games
+Mario's brother in green|Luigi
+The blocky game with creepers|Minecraft
+The princess Link keeps saving|Zelda|princess zelda
+The Umbrella Corporation is the villain in this horror series|Resident Evil
+The 1998 shooter set at the Black Mesa lab|Half-Life|half life
+
+History
+The first president of the United States|George Washington|washington
+The wall that came down in 1989|Berlin Wall|berlin
+The queen of Egypt tied to Caesar and Mark Antony|Cleopatra
+The Roman city buried by Vesuvius in 79 AD|Pompeii|herculaneum
+The 1215 document that limited the English king's power|Magna Carta
+
+Canada
+Fries, gravy and cheese curds|Poutine
+The nickname for the one dollar coin|Loonie
+The smallest province|Prince Edward Island|pei
+The largest province|Quebec
+He won a Nobel Prize for discovering insulin in Toronto|Frederick Banting|banting|macleod|john macleod
+
+Brands
+The fast food chain with golden arches|McDonald's|mcdonalds
+The Swedish furniture store with the meatballs|IKEA
+The shoe brand named after the Greek goddess of victory|Nike
+The tire company that hands out restaurant stars|Michelin
+The shoe brand started by the Adidas founder's brother|Puma
+
+Game day
+How many points a touchdown is worth before the extra point|6
+How many holes are in a full round of golf|18
+The boxer known as The Greatest|Muhammad Ali|ali|cassius clay
+One under par on a golf hole|Birdie
+The coach the Super Bowl trophy is named after|Vince Lombardi|lombardi
+
+The body
+The organ that pumps blood|Heart
+The body's largest organ|Skin
+The coloured part of the eye|Iris
+How many teeth a full adult set has, wisdom teeth included|32
+The proper name for the collarbone|Clavicle
+
+Cartoons
+He lives in a pineapple under the sea|SpongeBob|spongebob squarepants
+The Great Dane who solves mysteries|Scooby-Doo|scooby doo|scooby
+The cat who can never catch Jerry|Tom
+The studio that made Spirited Away|Studio Ghibli|ghibli
+The state South Park is in|Colorado
+
+World food
+Raw fish on rice, from Japan|Sushi|nigiri
+Spicy fermented cabbage from Korea|Kimchi
+The saffron rice dish from Valencia, Spain|Paella
+Raw fish cured in lime juice, the national dish of Peru|Ceviche|cebiche
+The spongy flatbread served with Ethiopian food|Injera
+
+Words
+What you call the letters A, E, I, O and U|Vowels|vowel
+A word that means the same as another word|Synonym
+The fear of spiders|Arachnophobia
+A sentence that uses every letter of the alphabet|Pangram
+The dot on top of a lowercase i|Tittle
+
+Space
+The Red Planet|Mars
+The first person to walk on the Moon|Neil Armstrong|armstrong
+The galaxy we live in|Milky Way
+The first satellite, launched in 1957|Sputnik|sputnik 1
+The planet where a day is longer than a year|Venus
+
+Superheroes
+Batman's city|Gotham|gotham city
+The one thing that weakens Superman|Kryptonite
+Black Panther's home country|Wakanda
+The metal on Wolverine's skeleton|Adamantium
+The name of Thor's hammer|Mjolnir
+
+Math
+How many sides a pentagon has|5
+12 times 12|144
+The square root of 225|15
+17 times 6|102
+23 squared|529
+
+Books
+Harry Potter's school|Hogwarts
+The detective who lives at 221B Baker Street|Sherlock Holmes|sherlock|holmes
+The hobbit who carries the ring to Mordor|Frodo|frodo baggins
+The author of 1984|George Orwell|orwell
+The captain hunting Moby-Dick|Captain Ahab|ahab
+
+Cars
+The company that makes the Cybertruck|Tesla
+The company that makes the Mustang|Ford
+The brand with four rings for a logo|Audi
+The Italian brand with a bull for a logo|Lamborghini
+The brand that invented the modern three-point seat belt|Volvo
+
+Clothes
+Pants made from denim|Jeans|jean
+The brand that makes Chuck Taylors|Converse
+The French brand with a crocodile logo|Lacoste
+The patterned cloth used for kilts|Tartan|plaid
+The stretchy fabric also known as elastane|Spandex|lycra
+
+Holidays
+October 31|Halloween
+The candle holder lit at Hanukkah|Menorah|hanukkiah|chanukiah
+The Hindu festival of lights|Diwali|deepavali
+The Mexican holiday with sugar skulls and marigolds|Day of the Dead|dia de los muertos|dia de muertos
+What Scotland calls New Year's Eve|Hogmanay
+
+Internet
+What the last W in WWW stands for|Web
+The website made of subreddits|Reddit
+The dog breed in the Doge meme|Shiba Inu|shiba
+The dead app with six-second looping videos|Vine
+What the P in HTTP stands for|Protocol
+
+Money
+How many cents are in a quarter|25
+The currency of the United Kingdom|Pound|pounds|pound sterling|sterling|british pound
+The currency of Japan|Yen|japanese yen
+The currency of India|Rupee|rupees|indian rupee
+The currency of Poland|Zloty|polish zloty
+
+Weather
+The coloured arc you see when sun hits rain|Rainbow
+Balls of ice that fall in a storm|Hail|hailstones
+The calm middle of a hurricane|Eye
+The tall cloud that makes thunderstorms|Cumulonimbus
+The scale used to rate tornadoes|Fujita|fujita scale|enhanced fujita|enhanced fujita scale|ef
+
+Drinks
+The drink made from roasted beans|Coffee|espresso
+The spirit in a margarita|Tequila
+The spirit in a mojito|Rum|white rum
+The Japanese drink made from fermented rice|Sake
+The berry that gives gin its flavour|Juniper|juniper berry
+
+Myths
+The king of the Greek gods|Zeus
+She has snakes for hair|Medusa
+The horse with wings|Pegasus
+Half man, half bull, stuck in a maze|Minotaur
+The three-headed dog guarding the underworld|Cerberus|kerberos
+
+Toys
+The Danish bricks that hurt to step on|LEGO|legos
+Barbie's boyfriend|Ken
+The tower game where you pull out wooden blocks|Jenga
+The spring that walks down stairs|Slinky
+The Japanese virtual pet on a keychain from the 90s|Tamagotchi`.split('\n\n').map(b=>{const[n,...q]=b.split('\n');return{n,q:q.map(l=>{const[c,...a]=l.split('|');return{c,a}})}});
+
+const V=[200,400,600,800,1000],ROUNDS=5,SECS=15,KEY='toppercent.v1',app=document.getElementById('app'),$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('en-CA');
+let store={games:0,best:null,seen:[],game:null};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{store.game=G;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+/* The crowd. Simulated for now: 10,000 players with mixed skill and mixed nerve.
+   To rank against real people, replace crowd() with sorted scores from a server, one array per round. */
+const FIELD=(()=>{let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},n=()=>r()+r()+r()+r()+r()+r()-3;
+const ease=[2.3,1.45,.7,.05,-.55],out=Array.from({length:ROUNDS},()=>[]);
+for(let i=0;i<1e4;i++){const skill=n()*1.1,nerve=r()*4;let t=0;for(let k=0;k<ROUNDS;k++){const v=Math.max(0,Math.min(4,Math.round(nerve+n()*1.3)));t+=r()<1/(1+Math.exp(-(ease[v]+skill+n()*.7)))?V[v]:-V[v];out[k].push(t)}}
+return out.map(a=>a.sort((x,y)=>x-y))})();
+const crowd=round=>FIELD[round-1];
+const beat=(sc,round)=>{const a=crowd(round);let lo=0,eq=0;for(const x of a){if(x<sc)lo++;else if(x===sc)eq++;else break}return Math.max(1,Math.min(99,Math.round((lo+eq/2)/a.length*100)))};
+const place=p=>p>=50?'Top '+(100-p)+'%':'Bottom '+p+'%';
+
+/* G: deal[round][5 category ids], picks[{c,t,g,ok}], phase board|clue|res|end */
+let G=null,tick=0;
+const score=()=>G.picks.reduce((s,p)=>s+(p.ok?V[p.t]:-V[p.t]),0),item=p=>CATS[p.c].q[p.t];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/^(what|who|where) (is|are|was|were) /,'').replace(/^(the|a|an) /,'').replace(/ +/g,' ').trim();
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]};
+const right=(g,as)=>{g=norm(g);return !!g&&as.some(a=>{a=norm(a);if(g===a||g.replace(/ /g,'')===a.replace(/ /g,''))return true;if(/^\d/.test(a)||a.length<5||g[0]!==a[0])return false;return dist(g,a)<=(a.length>8?2:1)})};
+function deal(){const a=CATS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+/* 25 of the 30 categories, no repeats in a game. Ones you've answered most sit out first. */
+const used=c=>store.seen.filter(s=>s[0]===c).length,out=[...a].sort((x,y)=>used(y)-used(x)).slice(0,a.length-25),k=a.filter(c=>!out.includes(c));
+return Array.from({length:ROUNDS},(_,r)=>k.slice(r*5,r*5+5))}
+function start(){G={deal:deal(),picks:[],phase:'board'};save();render()}
+function render(){clearInterval(tick);document.body.className='';app.className=G?G.phase:'home';scrollTo(0,0);G?({board,clue,res,end})[G.phase]():home()}
+const top_=()=>`<div class="bar"><div class="dots" aria-label="Round ${Math.min(ROUNDS,G.picks.length+1)} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,i)=>{const p=G.picks[i],done=p&&p.ok!=null;return `<i class="${done?(p.ok?'y':'n'):i===G.picks.filter(x=>x.ok!=null).length?'now':''}"></i>`}).join('')}</div><b>${fmt(G.phase==='clue'?score()+V[G.picks.at(-1).t]:score())}</b></div>`;
+function home(){app.innerHTML=`<h1>Top Percent</h1><p>Five rounds. One pick each. See where you land against everyone else.</p>
+<div class="tiles" aria-hidden="true">${V.map((v,i)=>`<div class="tile t${i}">${v}</div>`).join('')}</div>
+<ul><li>Every round deals five new categories.</li><li>Bigger numbers are harder. You get 15 seconds.</li><li>Get it wrong and you lose what you picked.</li></ul>
+<div><button class="big" id="go">Play</button>${store.best!=null?`<p class="small mid" style="margin-top:12px">Your best: ${fmt(store.best)}, ${place(beat(store.best,ROUNDS)).toLowerCase()}</p>`:''}</div>
+<p class="small mid">The crowd is 10,000 simulated players until real scores are hooked up.</p>`;$('#go').onclick=start}
+function board(){const r=G.picks.length;app.innerHTML=top_()+`<h2 style="margin-top:10px">Round ${r+1}. ${r===ROUNDS-1?'Last pick.':'Pick one.'}</h2>${r?`<p class="small">Right now: ${place(beat(score(),r)).toLowerCase()} after ${r} ${r>1?'rounds':'round'}</p>`:'<p class="small">Wrong answers cost the same as right ones pay.</p>'}
+<div class="board">${G.deal[r].map((c,y)=>`<section class="cat"><h3>${esc(CATS[c].n)}</h3><div class="tiles">${V.map((v,t)=>`<button class="tile t${t}" data-c="${c}" data-t="${t}" aria-label="${esc(CATS[c].n)} for ${v}" style="animation-delay:${(y+t)*28}ms">${v}</button>`).join('')}</div></section>`).join('')}</div>`;
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});G.t0=Date.now();G.typed='';G.phase='clue';store.seen.push([c,t]);store.seen=store.seen.slice(-120);save();render()})}
+function clue(){const p=G.picks.at(-1),it=item(p),num=/^\d+$/.test(it.a[0]);document.body.className='clue t'+p.t;
+const k=c=>`<button data-k="${c}">${c}</button>`,row=s=>`<div class="row">${[...s].map(k).join('')}`;
+app.innerHTML=top_()+`<div id="time"><i></i></div><div class="q"><p>${esc(CATS[p.c].n)} for ${V[p.t]}</p><div id="sec" role="timer"></div><h2>${esc(it.c)}</h2></div><div id="ans" aria-live="off"></div><div class="keys${num?' pad':''}">${num?row('123')+'</div>'+row('456')+'</div>'+row('789')+'</div><div class="row"><button class="w" data-k="del">Del</button>'+k('0')+'<button class="w go" data-k="enter">Enter</button></div>'
+:row('QWERTYUIOP')+'</div>'+row('ASDFGHJKL')+'</div>'+row('ZXCVBNM')+'<button class="w" data-k="del">Del</button></div><div class="row"><button class="sp" data-k=" ">Space</button><button class="w go" data-k="enter">Enter</button></div>'}</div>`;
+$('#ans').textContent=G.typed;const run=()=>{const s=(Date.now()-G.t0)/1000;$('#time i').style.width=Math.max(0,100-s/SECS*100)+'%';$('#sec').textContent=Math.max(0,Math.ceil(SECS-s));if(s>=SECS)answer()};
+if(Date.now()-G.t0>=SECS*1000)return answer();run();tick=setInterval(run,100)}
+function key(c){if(G?.phase!=='clue')return;const num=/^\d+$/.test(item(G.picks.at(-1)).a[0]);
+if(c==='enter'){if(G.typed.trim())answer();return}
+if(c==='del')G.typed=G.typed.slice(0,-1);else if(G.typed.length<24&&(num?/^\d$/:/^[A-Za-z0-9 ]$/).test(c)&&(c!==' '||G.typed))G.typed+=c.toUpperCase();$('#ans').textContent=G.typed}
+function answer(){const p=G.picks.at(-1);p.g=G.typed.trim();p.ok=right(p.g,item(p).a);G.typed='';G.phase='res';
+if(G.picks.length===ROUNDS){store.games++;store.best=store.best==null?score():Math.max(store.best,score())}save();render()}
+function res(){const p=G.picks.at(-1),it=item(p),last=G.picks.length===ROUNDS;document.body.className=p.ok?'right':'wrong';
+app.innerHTML=top_()+`<div class="q res"><b>${p.ok?'+':'-'}${V[p.t]}</b><p>${esc(it.c)}</p><h2>${esc(it.a[0])}</h2>${p.ok?'':`<p>${p.g?'You said '+esc(p.g.toLowerCase()):'Out of time'}</p>`}</div><button class="big" id="nx">${last?'See where you landed':'Round '+(G.picks.length+1)}</button>`;$('#nx').onclick=next}
+function next(){G.phase=G.picks.length===ROUNDS?'end':'board';save();render()}
+function end(){const sc=score(),b=beat(sc,ROUNDS),a=crowd(ROUNDS),bins=Array(21).fill(0),bi=x=>Math.max(0,Math.min(20,Math.round((x+5000)/500)));for(const x of a)bins[bi(x)]++;const mx=Math.max(...bins),all=G.picks.map(p=>p.ok);
+app.innerHTML=`<p style="font-weight:700;margin-top:8px">${fmt(sc)} points</p><h1 class="huge">${place(b)}</h1><p style="margin-top:12px">You beat ${b}% of the crowd.${all.every(Boolean)&&sc<2500?' Five for five, but you played it too safe.':''}</p>
+<div><div class="hist" role="img" aria-label="Spread of crowd scores with yours marked">${bins.map((n,i)=>`<i class="${i===bi(sc)?'me':''}" style="height:${Math.max(i===bi(sc)?8:2,n/mx*100)}%"></i>`).join('')}</div><div class="ax"><span>-5,000</span><span>0</span><span>5,000</span></div><p class="small">Your score is the red bar. The crowd is 10,000 simulated players for now.</p></div>
+<section><button class="big" id="sh">Copy result</button><button class="alt" id="ag">Play again</button></section>
+<section><h3>Your picks</h3><div class="path">${G.picks.map(p=>`<div class="tiles">${V.map((v,t)=>`<div class="cell ${t===p.t?(p.ok?'y':'n'):''}">${t===p.t?(p.ok?'+':'-')+v:''}</div>`).join('')}</div>`).join('')}</div>
+${G.picks.map(p=>`<div class="rev"><span class="small">${esc(CATS[p.c].n)} for ${V[p.t]}</span><br>${esc(item(p).c)}<strong>${esc(item(p).a[0])}</strong>${p.ok?'':`<span class="small">${p.g?'You said '+esc(p.g.toLowerCase()):'Out of time'}</span>`}</div>`).join('')}</section>`;
+$('#ag').onclick=start;$('#sh').onclick=async()=>{const t=`Top Percent: ${place(b)}\n${G.picks.map(p=>V.map((_,t)=>t===p.t?(p.ok?'🟩':'🟥'):'⬜').join('')).join('\n')}\n${fmt(sc)} points`;let m='Copied';try{await navigator.clipboard.writeText(t)}catch(e){m='Copy was blocked here'}const o=$('#toast');o.textContent=m;o.hidden=false;setTimeout(()=>o.hidden=true,2000)}}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){key(b.dataset.k);if(e.detail)b.blur()}});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||document.activeElement?.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+if(G?.phase==='clue'){if(e.key==='Enter'){e.preventDefault();key('enter')}else if(e.key==='Backspace')key('del');else if(e.key.length===1){if(e.key===' ')e.preventDefault();key(e.key)}}
+else if(G?.phase==='res'&&e.key==='Enter'&&!e.repeat){e.preventDefault();next()}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
+const boot=d=>{G=d?.G||(store.game&&store.game.phase!=='end'?store.game:null);render()};hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
