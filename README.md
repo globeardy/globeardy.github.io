@@ -1,7 +1,27 @@
 # Globeardy
 
-A trivia game that flies you around the world. Five rounds, five new categories each, tiles from $200 to $1,000. Right adds the value, wrong takes it away. Then one last question, One in 8 Billion, where you bet your bankroll.
+Trivia against the world. Five rounds, then one last question you bet on. Right answers fly a plane around the Earth. A perfect game leaves it.
 
-The plane follows your score: $1,000 is a fifth of the way around the Earth. A perfect game launches a rocket. "Watch the perfect ending" on the home screen previews it.
+## Changing things
 
-Everything is in `index.html`. No build step. Categories are in `CATS`, last questions in `FINALS`. The crowd is simulated for now: see `crowd()` to swap in real scores.
+Any file can be edited right on GitHub: open it, press the pencil, commit. The site updates in a minute or two.
+
+| To change | Edit |
+| --- | --- |
+| Questions and categories | `questions.js` (instructions at the top) |
+| Database keys, site address | `config.js` |
+| Colours, sizes, layout | `style.css` |
+| Rules, timer, sounds, money, wording | `game.js` |
+| Earth, plane, rocket ending | `world.js` |
+
+There is no build step. To run it locally: `python3 -m http.server`, then open http://localhost:8000.
+
+## Setting up
+
+1. Run `setup.sql` once in a Supabase project's SQL editor.
+2. Put the project URL and publishable key in `config.js`. Never put the secret key there.
+3. In this repo's settings, turn on Pages for the `main` branch.
+
+Scores are worked out in the database from what the player picked, so nobody can submit an impossible score. The answers do ship with the game, so someone determined can still look them up.
+
+To preview the perfect ending, add `#ending` to the address.

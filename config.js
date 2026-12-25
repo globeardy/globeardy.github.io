@@ -1,0 +1,9 @@
+/* Settings. The key is Supabase's publishable key, which is safe to be public: it can only call the two functions in setup.sql.
+   Leave url and key empty and the game ranks people against a simulated crowd. */
+window.GLOBEARDY = {
+  url: '',
+  key: '',
+  site: 'https://vintholden-ui.github.io/globeardy/',
+  minGames: 10,             /* real games needed before the simulated crowd is dropped */
+  showEndingButton: false,  /* "Watch the perfect ending" on the home screen */
+};
