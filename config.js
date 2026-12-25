@@ -3,7 +3,7 @@
 window.GLOBEARDY = {
   url: 'https://rgjmgmzgyppcnqxsushu.supabase.co',
   key: 'sb_publishable_bWI8KxTWBXo8cPj1V61xvg_kkseYgOy',
-  site: 'https://vintholden-ui.github.io/globeardy/',
+  site: '',                 /* address in copied results. Empty means wherever the game is being played */
   minGames: 10,             /* real games needed before the simulated crowd is dropped */
   showEndingButton: false,  /* "Watch the perfect ending" on the home screen */
 };

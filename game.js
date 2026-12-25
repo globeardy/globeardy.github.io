@@ -19,7 +19,7 @@ const m=t,bet=Math.round(m*[0,.25,.5,.5,.75,1,1][Math.floor(r()*7)]/100)*100;out
 return out.map(a=>a.sort((x,y)=>x-y))})();
 const tally=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m]},SIM=FIELD.map(tally);
 /* Real scores. setup.sql creates the two database functions this calls. */
-const CFG=Object.assign({url:'',key:'',site:'',minGames:10,showEndingButton:false},window.GLOBEARDY),online=!!(CFG.url&&CFG.key);
+const CFG=Object.assign({url:'',key:'',site:'',minGames:10,showEndingButton:false},window.GLOBEARDY),online=!!(CFG.url&&CFG.key);if(!CFG.site&&online)CFG.site=location.origin+location.pathname.replace(/index\.html$/,'');
 let WORLD=null;const isReal=()=>!!WORLD&&WORLD.games>=CFG.minGames,crowd=round=>isReal()?WORLD.rounds[round-1]:SIM[round-1];
 const people=()=>isReal()?`${WORLD.games.toLocaleString('en-CA')} real games`:'10,000 simulated players';
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok){const e=new Error('status '+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
