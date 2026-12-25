@@ -75,7 +75,7 @@ body.space{--bg:#060b1e;--ink:#fff;--soft:#26305c;--mute:#c5cdee;transition:back
 .tile.gone{background:#ffffff14;color:#ffffff40;text-decoration:line-through;animation:none}
 .big.done{display:grid;place-items:center;opacity:.55}
 .track{display:flex;gap:4px;margin-bottom:6px}.track i{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--f),#7f9aa555 var(--f))}.track i:first-child{flex:.5}
-.next{font-size:14px;font-weight:700;margin-bottom:9px;color:#c3e6ee}.wag .track{margin:0}
+.shead+.track{margin-bottom:14px}.wag .track{margin:0}
 #trk{margin:8px 0 6px}
 .badge{display:inline-block;background:var(--c);color:#fff;border-radius:12px;padding:6px 18px 8px;font-family:var(--d);font-weight:400;font-size:22px;line-height:1.1;animation:pop .5s backwards cubic-bezier(.3,1.9,.6,1)}.badge small{display:block;font:700 14px Figtree,sans-serif}
 .award{background:var(--c);color:#fff;border-radius:20px;padding:16px 20px 18px;margin:12px 0 18px;text-align:center;animation:pop .5s backwards cubic-bezier(.3,1.6,.6,1)}.award small{display:block;font-weight:700;font-size:17px}.award b{display:block;font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,46px);line-height:1.08;margin:2px 0 6px}.award span{display:block;font-weight:700;font-size:15px;text-wrap:balance}
