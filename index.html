@@ -524,7 +524,8 @@ function deal(){const a=CATS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j
 /* 25 of the categories, no repeats in a game. Ones you've answered most sit out first. */
 const used=c=>store.seen.filter(s=>s[0]===c).length,out=[...a].sort((x,y)=>used(y)-used(x)).slice(0,a.length-25),k=a.filter(c=>!out.includes(c));
 return Array.from({length:ROUNDS},(_,r)=>k.slice(r*5,r*5+5))}
-function start(){const fp=FINALS.map((_,i)=>i).filter(i=>!store.fin.includes(i));G={deal:deal(),picks:[],phase:'board',final:fp[Math.floor(Math.random()*fp.length)]};save();render()}
+const pickFinal=()=>{const fp=FINALS.map((_,i)=>i).filter(i=>!store.fin.includes(i));return fp[Math.floor(Math.random()*fp.length)]};
+function start(){G={deal:deal(),picks:[],phase:'board',final:pickFinal()};save();render()}
 /* The plane follows the score: $1,000 is a fifth of the way around, so a perfect $5,000 is one full lap. */
 const FLIGHT=window.FLIGHT={from:0,to:0,t0:0,dur:1,win:0,idle:0,k(n){const x=Math.max(0,Math.min(1,(n-this.t0)/this.dur));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},at(n){return this.from+(this.to-this.from)*this.k(n)},busy(n){return n>=this.t0&&n<this.t0+this.dur},
 set(v){this.from=this.to=v;this.t0=0;this.dur=1},fly(a,b){this.from=a;this.to=b;this.t0=performance.now()+350;this.dur=calm?1:Math.min(5200,900+Math.abs(b-a)*1.7)}};
@@ -550,7 +551,7 @@ function board(){FLIGHT.idle=0;const r=G.picks.length;if(!FLIGHT.busy(performanc
 <div class="board">${G.deal[r].map((c,y)=>`<section class="cat"><h3>${esc(CATS[c].n)}</h3><div class="tiles">${V.map((v,t)=>`<button class="tile t${t}" data-c="${c}" data-t="${t}" aria-label="${esc(CATS[c].n)} for $${v}" style="animation-delay:${(y+t)*28}ms">$${v}</button>`).join('')}</div></section>`).join('')}</div></div>`;
 app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});G.t0=Date.now();G.typed='';G.phase='clue';store.seen.push([c,t]);store.seen=store.seen.slice(-200);save();render()})}
 /* The last question. The game picks the category, you pick how much to risk before you see it. */
-function wager(){FLIGHT.idle=0;const sc=score(),m=bank(),f=FINALS[G.final];if(!FLIGHT.busy(performance.now()))FLIGHT.set(sc);G.bet=Math.min(m,G.bet??Math.round(m/200)*100);
+function wager(){FLIGHT.idle=0;if(!FINALS[G.final])G.final=pickFinal();/* games started before this question existed */const sc=score(),m=bank(),f=FINALS[G.final];if(!FLIGHT.busy(performance.now()))FLIGHT.set(sc);G.bet=Math.min(m,G.bet??Math.round(m/200)*100);
 app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark wag"><p class="mid small">Last question</p><h2 class="mid">${FINAL}</h2><p class="mid">The category is</p><div class="fcat">${esc(f.n)}</div><p class="mid small">${sc>0?"It's as hard as it gets. Bet as much of your money as you want.":"You're broke, so the house will spot you up to $1,000. It's as hard as it gets."}</p>
 <div class="betv" id="bv" aria-live="polite"></div><input type="range" id="bet" min="0" max="${m}" step="100" value="${G.bet}" aria-label="Your bet"><div class="quick">${[['Nothing',0],['Half',Math.round(m/200)*100],['Everything',m]].map(([n,v])=>`<button data-b="${v}">${n}</button>`).join('')}</div><button class="big" id="lock"></button></div>`;
 const up=()=>{$('#bv').textContent=fmt(G.bet);$('#bet').style.setProperty('--p',G.bet/m*100+'%');$('#lock').textContent=G.bet===m?(sc>0?'Bet it all':'Bet '+fmt(m)):G.bet?'Bet '+fmt(G.bet):'Bet nothing';save()};
