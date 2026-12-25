@@ -1,13 +1,3 @@
-/* GLOBEARDY QUESTIONS. This is the file to edit to add or change questions.
-
-   A category is its name, then five questions worth $200, $400, $600, $800, $1,000, easiest first.
-   Leave one blank line between categories. Each question is:
-
-     question|answer|another answer to accept|another one
-
-   Spelling doesn't need to be covered, autocorrect does that. If the answer is a number, players get a number pad.
-   Don't use the backtick character. New categories: add at the end, so saved progress still matches. */
-window.CATEGORIES = `
 Jock stuff
 How many players one basketball team has on the court|5
 A perfect score in ten-pin bowling|300
@@ -378,12 +368,8 @@ The chef who yells on Kitchen Nightmares|Gordon Ramsay|ramsay
 The dating show in a villa full of islanders|Love Island
 The Kardashians' mom|Kris Jenner|kris
 The show about a family that sells duck calls|Duck Dynasty
-`;
 
-/* ONE IN 8 BILLION, the last question. One per line, all very hard:
-
-     category|question|answer|another answer to accept */
-window.LAST_QUESTIONS = `
+=== ONE IN 8 BILLION ===
 Space|The largest moon in the solar system|Ganymede
 Words|The word for throwing someone out of a window|Defenestration|defenestrate|defenestrating
 War|The shortest war ever, about 40 minutes in 1896, was Britain against this island|Zanzibar
@@ -408,4 +394,3 @@ Money|The country whose currency is the ngultrum|Bhutan
 Rosetta Stone|The pharaoh whose decree is written on it|Ptolemy V|ptolemy|ptolemy the fifth|ptolemy 5
 Spies|The dancer executed by France in 1917 for spying for Germany|Mata Hari
 Codes|The British mathematician who helped break Enigma at Bletchley Park|Alan Turing|turing
-`;

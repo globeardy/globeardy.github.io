@@ -8,13 +8,25 @@ Any file can be edited right on GitHub: open it, press the pencil, commit. The s
 
 | To change | Edit |
 | --- | --- |
-| Questions and categories | `questions.js` (instructions at the top) |
+| A day's questions | `questions/` (one file per day, see below) |
 | Database keys, site address | `config.js` |
 | Colours, sizes, layout | `style.css` |
 | Rules, timer, sounds, money, wording | `game.js` |
 | Earth, plane, rocket ending | `world.js` |
 
 There is no build step. To run it locally: `python3 -m http.server`, then open http://localhost:8000.
+
+## Questions
+
+Every day has its own file, like `questions/2026-12-26.txt`. Players get the file for the date where they are.
+
+- 25 categories, a blank line between them. Each is a name, then five questions from $200 to $1,000: `question|answer|another answer to accept`
+- `=== ONE IN 8 BILLION ===`, then five last questions: `category|question|answer`
+- `=== WRONG GUESSES ===`, then wrong answers people are likely to type, so autocorrect doesn't turn them into the right one
+
+Players get five games a day, and a question they've played never comes back. If a day's file is missing, the game picks 25 categories from `questions/backup.txt`.
+
+After changing questions, run `node tools/check.mjs`.
 
 ## Setting up
 
