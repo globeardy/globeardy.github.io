@@ -4,7 +4,10 @@
    Each day has its own file in questions/ with 50 new categories: two games of 25 that share nothing. At midnight it all
    starts over: questions, games, best score and world ranking. backup.txt is only for a day whose file is missing or short.
    Add #test to the address to play as many games as you want without saving scores. */
-let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[];const TEST=location.hash==='#test';
+let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[];/* Test mode: unlimited games, nothing saved to the world ranking. Turned on with the tester password on the home screen
+   (only its SHA-256 is kept here) or with #test on the address. */
+const TESTER='0a4346f806b28b3ce94905c3ac56fcd5ee2337d8613161696aba52eb0c3551cc',flag=v=>{try{if(v===undefined)return localStorage.getItem('globeardy.tester')===TESTER;v?localStorage.setItem('globeardy.tester',TESTER):localStorage.removeItem('globeardy.tester')}catch(e){}return false};
+const TEST=location.hash==='#test'||flag()||!!window.GLOBEARDY?.testMode;
 const PERDAY=TEST?1e9:2,today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const readDay=t=>{const[a,b='',c='']=t.replace(/\r/g,'').split(/^===.*===$/m).map(x=>x.trim()),q=l=>{const[c,...a]=l.split('|').map(x=>x.trim());return{c,a}};
 return{cats:a.split(/\n\s*\n/).map(x=>{const[n,...l]=x.trim().split('\n');return{n,q:l.map(q)}}),finals:b.split('\n').filter(Boolean).map(l=>{const[n,...r]=l.split('|');return Object.assign({n},q(r.join('|')))}),guesses:c.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)}};
@@ -14,7 +17,7 @@ ALL=[];CATS={};FINALS={};EXTRA=[];files.forEach((f,k)=>{if(!f)return;const id=na
 if(DAY!==n)WORLD=null;DAY=n;DICT=null;if(store.day!==n){store.day=n;store.dealt=[];store.played=0;store.best=null;store.game=null;keep()}}
 const untilNew=()=>{const n=new Date(),m=Math.max(1,Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
 const LOGO=document.querySelector('.logo').outerHTML;
-const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v2'+(location.hash==='#test'?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
+const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v2'+(TEST?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-CA');
 let store={games:0,best:null,day:'',dealt:[],asked:[],hist:[],played:0,game:null,pend:[],me:null};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -38,7 +41,7 @@ const standing=(sc,round)=>{const n=played();if(!n)return'';if(n<20){let up=0;fo
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok){const e=new Error('status '+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
 const okStats=w=>w&&Number.isFinite(w.games)&&Array.isArray(w.rounds)&&w.rounds.length===TOTAL&&w.rounds.every(r=>Array.isArray(r)&&r.every(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])));
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-async function loadWorld(){if(!online)return;try{const w=await rpc('daily_stats',{p_day:DAY});if(okStats(w)){WORLD=w;if(!G)render()}}catch(e){}}
+async function loadWorld(){if(!online)return;try{const w=await rpc('daily_stats',{p_day:DAY});if(okStats(w)){WORLD=w;if(!G&&!$('#tp'))render()}}catch(e){}}
 /* Finished games wait in store.pend until the database has them, so a dropped connection doesn't lose a score. */
 let sending=null;function sendGames(){if(!online||!store.pend.length)return Promise.resolve();return sending||(sending=(async()=>{while(store.pend.length){const g=store.pend[0];try{const w=await rpc('submit_daily',{p_game:g.id,p_player:store.me,p_day:g.day||DAY,p_picks:g.picks});if(okStats(w)&&(g.day||DAY)===DAY)WORLD=w}catch(e){if(!(e.status>=400&&e.status<500))break}store.pend.shift();keep()}})().finally(()=>sending=null))}
 const beat=(sc,round)=>{let lo=0,eq=0,n=0;for(const[x,c]of crowd(round)){n+=c;if(x<sc)lo+=c;else if(x===sc)eq+=c}return n?Math.max(1,Math.min(99,Math.round((lo+eq/2)/n*100))):50};
@@ -143,10 +146,15 @@ const top_=()=>{const n=G.picks.filter(x=>x.ok!=null).length;return `<div class=
 const homeBtn='<button class="mute" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg></button>';
 /* past midnight: load the new day wherever the player is, as long as they aren't mid-game */
 const freshDay=()=>{if(DAY!==today()&&!G)loadDay().then(()=>{if(!G)render();loadWorld()}).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshDay()});
+function tester(){if(window.GLOBEARDY?.testMode)return;const d=document.createElement('div');d.className='tester';app.append(d);
+if(TEST){d.innerHTML='<button class="alt">Leave test mode</button>';d.firstChild.onclick=()=>{flag(false);history.replaceState(null,'',location.pathname+location.search);location.reload()};return}
+d.innerHTML='<button class="alt">Tester password</button>';d.firstChild.onclick=()=>{d.innerHTML='<form><input id="tp" type="password" aria-label="Tester password" autocomplete="off" autocapitalize="none" placeholder="Password"><button class="big">Go</button></form><p class="small mid" role="status"></p>';$('#tp').focus();
+d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#tp').value.trim().toLowerCase()));if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===TESTER){flag(true);location.reload()}else d.querySelector('p').textContent='Wrong password'}}}
+addEventListener('hashchange',()=>{if(location.hash==='#test'&&!TEST)location.reload()});
 function home(){freshDay();FLIGHT.win=0;FLIGHT.idle=1;FLIGHT.set(0);app.innerHTML=`${LOGO}<div class="win">${muteBtn().replace('class="mute"','class="mute" style="top:0;right:-8px"')}</div>
 <p class="mid lead">Start at the South Pole. Right answers fly you north, wrong ones cost you. Can you make it to the North Pole?</p>
 ${(()=>{const left=PERDAY-store.played,going=store.game&&store.game.phase!=='end';return(going?'<button class="big" id="cont">Keep playing</button>':left>0?'<button class="big" id="go">Play</button>':'<div class="big done">Done for today</div>')+(going&&left>0?'<button class="alt" id="go">New game</button>':'')+'<button class="alt" id="st">Your stats</button>'+`<p class="mid lead">${TEST?'Test mode. Unlimited games, scores aren\'t saved. ':left>0?`${left} ${left>1?'games':'game'} left today. `:''}New questions in ${untilNew()}.</p>`})()}${CFG.showEndingButton?'<button class="alt" id="peek">Watch the perfect ending</button>':''}${store.best!=null?`<p class="small mid">Your best today: ${fmt(store.best)}</p>`:''}
-<p class="small mid">${online?(WORLD?(WORLD.games?`${many(WORLD.games,'real game')} played around the world today. `:'Nobody has finished a game today. Go first. ')+'Scores are saved without your name.':'Connecting to the world scores.'):'Preview copy, ranked against simulated players.'}</p>`;if($('#go'))$('#go').onclick=start;$('#st').onclick=()=>{SND.play('btn');view='stats';render()};tick=setInterval(freshDay,2e4);
+<p class="small mid">${online?(WORLD?(WORLD.games?`${many(WORLD.games,'real game')} played around the world today. `:'Nobody has finished a game today. Go first. ')+'Scores are saved without your name.':'Connecting to the world scores.'):'Preview copy, ranked against simulated players.'}</p>`;tester();if($('#go'))$('#go').onclick=start;$('#st').onclick=()=>{SND.play('btn');view='stats';render()};tick=setInterval(freshDay,2e4);
 if($('#peek'))$('#peek').onclick=demo;if($('#cont'))$('#cont').onclick=()=>{G=store.game;SND.play('btn');render()}}
 /* Plays the perfect ending without a perfect game. Turn the button on or off in config.js, or open the site with #ending on the end of the address. */
 /* Your own history, kept on this device. The world ranking wipes daily, this doesn't. */

@@ -38,7 +38,7 @@ Every day has its own file, like `questions/2026-12-26.txt`. Players get the fil
 
 Players get two games a day, with 25 different categories in each. Everything starts over at midnight where they are: questions, games, best score and world ranking. If a day's file is missing or short, the game fills in from `questions/backup.txt`. Only add to the end of its category list, never reorder it.
 
-To try things out, open the site with `#test` on the end of the address: unlimited games, and scores aren't saved.
+To try things out, use the tester password on the home screen, or open the site with `#test` on the end of the address: unlimited games, and scores aren't saved.
 
 After changing questions, run `node tools/check.mjs`.
 
