@@ -96,3 +96,6 @@ body.boost{--bg:#13235c;transition:background .35s}body.boost #app{opacity:0;poi
 @media(max-width:374px){.bar{gap:6px}.dots{gap:3px}.dots i{width:16px;height:16px}.bar b{font-size:22px}.bar .mute{width:40px}}
 @media(max-height:500px) and (min-width:640px){#app:is(.board,.clue,.res,.wager){max-width:none;display:grid;grid-template:auto 1fr/2fr 3fr;gap:0 14px;padding:4px 12px}#app:is(.board,.clue,.res,.wager)>.bar{grid-column:1/-1}.win,.home .win{min-height:0}.home .logo{max-width:260px}.sheet{margin:0;border-radius:16px;padding:8px 12px}.sheet.ask .q{padding:2px 0;gap:2px;min-height:0}.sheet.ask h2{font-size:20px}.mini,#sug{min-height:32px}.row button{height:40px}.row{margin-bottom:4px}#ans{height:40px;margin-bottom:5px}.tile{height:40px}.cat{display:grid;grid-template-columns:110px 1fr;align-items:center}.board{gap:4px}.next{display:none}.wag{gap:4px}.wag h2{font-size:22px}.fcat{font-size:18px;padding:3px 12px 5px}.betv{font-size:32px}.big{min-height:46px}}
 .pop p,.pop em{text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg)}.arrive{text-shadow:none}
+.sub{font-family:var(--d);font-size:clamp(17px,5vw,22px);line-height:1.2}.home .sub{margin-top:-2px}
+@media(min-width:1000px){.home .logo{margin:0 auto}.home .sub{margin-bottom:22px}}
+@media(max-height:500px) and (min-width:640px) and (max-width:999px){.home .win{min-height:150px}}
