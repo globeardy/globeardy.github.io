@@ -99,3 +99,5 @@ body.boost{--bg:#13235c;transition:background .35s}body.boost #app{opacity:0;poi
 .sub{font-family:var(--d);font-size:clamp(17px,5vw,22px);line-height:1.2}.home .sub{margin-top:-2px}
 @media(min-width:1000px){.home .logo{margin:0 auto}.home .sub{margin-bottom:76px}}
 @media(max-height:500px) and (min-width:640px) and (max-width:999px){.home .win{min-height:150px}}
+/* the bet: what you walk away with, right or wrong */
+.odds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}.odds div{border-radius:14px;padding:10px 12px;text-align:center;color:#fff;font-weight:700;font-size:15px}.odds .y{background:#137a46}.odds .n{background:#c21846}.odds b{display:block;font-family:var(--d);font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
