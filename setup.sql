@@ -42,17 +42,13 @@ begin
     if i < 5 then
       if coalesce(pick ->> 't', '') !~ '^[0-4]$' then raise exception 'bad tile' using errcode = '22023'; end if;
       tier := (pick ->> 't')::int;
-      -- a right $1,000 answer pays a $200 tailwind bonus
-      total := total + case when good then (tier + 1) * 200 + case when tier = 4 then 200 else 0 end else -(tier + 1) * 200 end;
+      -- a wrong answer pays nothing and costs nothing. A right $1,000 answer pays a $200 tailwind bonus.
+      total := total + case when good then (tier + 1) * 200 + case when tier = 4 then 200 else 0 end else 0 end;
     else
       if coalesce(pick ->> 'bet', '') !~ '^[0-9]{1,4}$' then raise exception 'bad bet' using errcode = '22023'; end if;
       bet := (pick ->> 'bet')::int;
-      if bet > greatest(total, 0) or bet % 100 <> 0 then raise exception 'bad bet' using errcode = '22023'; end if;
-      if total < 0 then
-        if good then total := 0; end if;
-      else
-        total := total + case when good then bet else -bet end;
-      end if;
+      if bet > total or bet % 100 <> 0 then raise exception 'bad bet' using errcode = '22023'; end if;
+      total := total + case when good then bet else -bet end;
     end if;
     totals := totals || total;
   end loop;
@@ -78,7 +74,7 @@ begin
   end if;
   totals := public.game_totals(p_picks);
   -- the last bet is capped at $1,000 (MAXBET in game.js), starting December 26, 2026
-  if p_day >= date '2026-12-26' and abs(totals[6] - totals[5]) > 1000 and totals[5] >= 0 then
+  if p_day >= date '2026-12-26' and abs(totals[6] - totals[5]) > 1000 then
     raise exception 'bad bet' using errcode = '22023';
   end if;
   before := public.daily_stats(p_day);
