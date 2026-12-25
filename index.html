@@ -137,13 +137,13 @@ History
 The first president of the United States|George Washington|washington
 The wall that came down in 1989|Berlin Wall|berlin
 The queen of Egypt tied to Caesar and Mark Antony|Cleopatra
-The Roman city buried by Vesuvius in 79 AD|Pompeii|herculaneum
+The Roman city buried by Vesuvius in 79 AD|Pompeii|pompay|herculaneum
 The 1215 document that limited the English king's power|Magna Carta
 
 Canada
 Fries, gravy and cheese curds|Poutine
-The nickname for the one dollar coin|Loonie
-The smallest province|Prince Edward Island|pei
+The nickname for the one dollar coin|Loonie|loony|lunie|looney
+The smallest province|Prince Edward Island|pei|prince edward
 The largest province|Quebec
 He won a Nobel Prize for discovering insulin in Toronto|Frederick Banting|banting|macleod|john macleod
 
@@ -157,7 +157,7 @@ The shoe brand started by the Adidas founder's brother|Puma
 Game day
 How many points a touchdown is worth before the extra point|6
 How many holes are in a full round of golf|18
-The boxer known as The Greatest|Muhammad Ali|ali|cassius clay
+The boxer known as The Greatest|Muhammad Ali|ali|muhammad|cassius clay|cassius
 One under par on a golf hole|Birdie
 The coach the Super Bowl trophy is named after|Vince Lombardi|lombardi
 
@@ -299,14 +299,17 @@ const place=p=>p>=50?'Top '+(100-p)+'%':'Bottom '+p+'%';
 
 /* Autocorrect. DICT is every answer in the game plus everyday words, so a real wrong answer stays wrong
    and a suggestion isn't a giveaway. Returns the corrected text, or the text unchanged. */
-const WORDS=`mile file bike mike wine line nine fine pump pumpa food word fort bars cars mark irish nail rain hair tail cake lake snake sale prize price bride green heat earth chin kings rings later metal ground round found rubber reply wood tarzan antonym homonym acronym copper silver gold iron lead zinc tin helium hydrogen oxygen nitrogen carbon volt watt amp joule newton proton neutron electron atom cell jupiter saturn uranus neptune pluto earth moon sun andromeda apollo explorer buzz aldrin toronto vancouver calgary ottawa halifax winnipeg edmonton ontario alberta manitoba nova scotia new brunswick yukon spain portugal greece germany austria australia russia china india japan korea mexico brazil peru chile cuba canada england scotland ireland wales monaco malta switzerland bhutan tibet amazon congo danube london paris berlin rome madrid new york chicago boston detroit denver seattle philadelphia utah texas wyoming nevada arizona kansas epee foil rapier french open us open tennis hockey soccer eagle bogey par albatross touchdown tyson foreman frazier halladay buzz jesse rex scorsese lucas cameron nolan kubrick tarantino guitar violin drums organ harp flute beatles abba kiss drake kanye jay nas snoop bach mozart beethoven handel chopin haydn cobain novoselic homer bart marge pearl saul jesse pinkman central tiger lion leopard horse eagle emu penguin albatross pack herd flock hedgehog echidna wario toad yoshi peach roblox fortnite tetris halo doom quake portal silent hill link lincoln jefferson adams franklin nefertiti isis troy athens sparta donuts toonie nickel dime best burger king wendys wayfair adidas reebok converse vans goodyear bridgestone pirelli lung liver kidney brain muscle pupil retina cornea femur tibia scapula sternum patrick squidward pluto goofy sylvester garfield disney pixar toei montana ramen tempura kimbap bibimbap risotto gazpacho naan pita roti consonants letters rhyme claustrophobia agoraphobia palindrome accent metropolis asgard genosha vibranium steel silver hammer stormbreaker durmstrang poirot watson marple bilbo samwise gandalf huxley bradbury hemingway nemo hook toyota honda mazda dodge chevy bmw mercedes ferrari maserati fiat saab shorts khakis nike vans gucci chanel tweed flannel cotton nylon polyester easter christmas thanksgiving candle dreidel holi eid cinco de mayo burns night wide world twitter facebook tumblr quora poodle corgi husky akita tiktok snapchat program page peso euro dollar franc won yuan ruble krona dinar cloud snow sleet core cumulus cirrus stratus richter saffir beaufort celsius vodka whisky gin brandy vermouth soju shochu cherry blackberry poseidon hades ares apollo athena hera siren unicorn centaur cyclops satyr hydra mega bloks duplo max kirby lincoln logs uno yoyo furby bop it`.split(' ');
+const WORDS=`mile file bike mike wine line nine fine pump food word fort bars cars mark irish nail rain hair tail cake lake snake sale prize price bride green heat earth chin kings rings later metal ground round found rubber reply wood tarzan antonym homonym acronym copper silver gold iron lead zinc tin helium hydrogen oxygen nitrogen carbon volt watt amp joule newton proton neutron electron atom cell jupiter saturn uranus neptune pluto earth moon sun andromeda apollo explorer buzz aldrin toronto vancouver calgary ottawa halifax winnipeg edmonton ontario alberta manitoba nova scotia new brunswick yukon spain portugal greece germany austria australia russia china india japan korea mexico brazil peru chile cuba canada england scotland ireland wales monaco malta switzerland bhutan tibet amazon congo danube london paris berlin rome madrid new york chicago boston detroit denver seattle philadelphia utah texas wyoming nevada arizona kansas epee foil rapier french open us open tennis hockey soccer eagle bogey par albatross touchdown tyson foreman frazier halladay buzz jesse rex scorsese lucas cameron nolan kubrick tarantino guitar violin drums organ harp flute beatles abba kiss drake kanye jay nas snoop bach mozart beethoven handel chopin haydn cobain novoselic homer bart marge pearl saul jesse pinkman central tiger lion leopard horse eagle emu penguin albatross pack herd flock hedgehog echidna wario toad yoshi peach roblox fortnite tetris halo doom quake portal silent hill link lincoln jefferson adams franklin nefertiti isis troy athens sparta donuts toonie nickel dime best burger king wendys wayfair adidas reebok converse vans goodyear bridgestone pirelli lung liver kidney brain muscle pupil retina cornea femur tibia scapula sternum patrick squidward pluto goofy sylvester garfield disney pixar toei montana ramen tempura kimbap bibimbap risotto gazpacho naan pita roti consonants letters rhyme claustrophobia agoraphobia palindrome accent metropolis asgard genosha vibranium steel silver hammer stormbreaker durmstrang poirot watson marple bilbo samwise gandalf huxley bradbury hemingway nemo hook toyota honda mazda dodge chevy bmw mercedes ferrari maserati fiat saab shorts khakis nike vans gucci chanel tweed flannel cotton nylon polyester easter christmas thanksgiving candle dreidel holi eid cinco de mayo burns night wide world twitter facebook tumblr quora poodle corgi husky akita tiktok snapchat program page peso euro dollar franc won yuan ruble krona dinar cloud snow sleet core cumulus cirrus stratus richter saffir beaufort celsius vodka whisky gin brandy vermouth soju shochu cherry blackberry poseidon hades ares apollo athena hera siren unicorn centaur cyclops satyr hydra mega bloks duplo max kirby lincoln logs uno yoyo furby bop it`.split(' ');
 const osa=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]};
 let DICT=null;const dict=()=>{if(!DICT){DICT=new Map();for(const w of WORDS)DICT.set(w,w);for(const c of CATS)for(const q of c.q)for(const a of q.a)if(!/^\d/.test(a))DICT.set(norm(a),norm(a)===norm(q.a[0])?q.a[0].replace(/^The /,''):a)}return DICT};
+const sound=w=>w.replace(/ph/g,'f').replace(/ck|qu|q/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/^[aeiou]+/,'0').replace(/[aeiouyhw ]/g,'').replace(/(.)\1+/g,'$1');
 function fix(raw,buzzer){const g=norm(raw);if(g.length<3||/^\d/.test(g))return raw;const d=dict();if(d.has(g))return raw;const z=g.replace(/ /g,'');for(const k of d.keys())if(k.replace(/ /g,'')===z)return d.get(k);
 const L=g.length;if(buzzer&&L>=4){const m=[...new Set([...d].filter(([k])=>k.startsWith(g)&&L>=k.length*.55).map(x=>x[1]))];if(m.length===1)return m[0]}
 const max=L<4?0:L<6?1:L<9?2:3;let best=null,bs=9,tie=0;
 for(const[k,v]of d){if(Math.abs(k.length-L)>max||k.length<4)continue;const s=osa(g,k);if(s>max||s>1&&k[0]!==g[0])continue;if(s<bs){bs=s;best=v;tie=0}else if(s===bs&&v!==best)tie=1}
 if(best&&!tie)return best;
+/* Nothing close by letters, so try by sound: tekila, lunie, criptonite */
+if(L>=5){const h=sound(g);best=null;bs=L/2+.1;tie=0;for(const[k,v]of d){if(k.length<4||sound(k)!==h)continue;const s=osa(g,k);if(s<bs){bs=s;best=v;tie=0}else if(s===bs&&v!==best)tie=1}if(best&&!tie)return best}
 return raw}
 
 /* G: deal[round][5 category ids], picks[{c,t,g,ok}], phase board|clue|res|end */
