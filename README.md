@@ -24,7 +24,9 @@ Every day has its own file, like `questions/2026-12-26.txt`. Players get the fil
 - `=== ONE IN 8 BILLION ===`, then five last questions: `category|question|answer`
 - `=== WRONG GUESSES ===`, then wrong answers people are likely to type, so autocorrect doesn't turn them into the right one
 
-Players get five games a day, and a question they've played never comes back. If a day's file is missing, the game picks 25 categories from `questions/backup.txt`.
+Players get five games a day. The first is that day's brand new file. The rest are dealt from `questions/backup.txt` and the past week's files, always with categories they haven't had that day, and a question someone has been asked never comes back. Only add to the end of the category list in `backup.txt`, never reorder it, so the game remembers what people have played.
+
+To try things out, open the site with `#test` on the end of the address: unlimited games, and scores aren't saved.
 
 After changing questions, run `node tools/check.mjs`.
 
