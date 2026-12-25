@@ -15,7 +15,7 @@ The 1995 headset flop that showed everything in red|Virtual Boy
 Cities
 The city with Times Square|New York|new york city|nyc
 The Windy City|Chicago
-The city with the tallest building in the world|Dubai
+The city with the Burj Khalifa|Dubai
 The city that sits in both Europe and Asia|Istanbul
 The city that used to be called Saigon|Ho Chi Minh City|ho chi minh
 
@@ -29,7 +29,7 @@ Eggs poached in a spicy tomato sauce, popular in the Middle East|Shakshuka
 Pop stars
 She wore a dress made of meat in 2010|Lady Gaga|gaga
 The singer from Barbados behind Umbrella|Rihanna
-The Canadian who sang Complicated|Avril Lavigne|avril
+The Canadian who sang Complicated|Avril Lavigne|avril|lavigne
 The New Zealander who sang Royals|Lorde
 The band Gwen Stefani sang for before going solo|No Doubt
 
@@ -41,11 +41,11 @@ The medical word for bad breath|Halitosis
 The animal whose gut makes ambergris, used in perfume|Sperm whale|whale
 
 Crime
-The outlaw couple killed in their car in 1934|Bonnie and Clyde
+The outlaw couple killed in their car in 1934|Bonnie and Clyde|bonnie clyde
 The Chicago gangster who went down for taxes|Al Capone|capone
 The painting stolen from the Louvre in 1911|Mona Lisa
+The con man whose name is now a type of scam|Charles Ponzi|ponzi|ponzi scheme
 The hijacker who parachuted away with the ransom in 1971|D.B. Cooper|dan cooper|cooper
-The con man whose name is now a type of scam|Charles Ponzi|ponzi
 
 Superstitions
 The unlucky number hotels skip on their floors|13
@@ -70,10 +70,10 @@ The milky espresso Australia and New Zealand both claim|Flat white
 
 The Wild West
 The person who herds cattle on horseback|Cowboy|cowboys
-The person who wears the star badge and runs the town|Sheriff
+The person who wears the star badge and runs the town|Sheriff|marshal|town marshal
 The outlaw shot dead at about 21, born Henry McCarty|Billy the Kid
-The famous 1881 shootout in Tombstone happened near this|O.K. Corral|ok corral
-The sharpshooter who starred in Buffalo Bill's show|Annie Oakley
+The famous 1881 shootout in Tombstone happened near this|O.K. Corral|ok corral|okay corral|corral
+The sharpshooter who starred in Buffalo Bill's show|Annie Oakley|oakley
 
 Winter Olympics
 The sport with stones and brooms|Curling
@@ -84,7 +84,7 @@ The sled event where you go down face first|Skeleton
 
 Basketball
 Number 23 for the Bulls|Michael Jordan|jordan|mj
-The Laker who wore both 8 and 24|Kobe Bryant|kobe
+The Laker who wore both 8 and 24|Kobe Bryant|kobe|bryant
 The team that won the title for Canada in 2019|Toronto Raptors|raptors|toronto
 The 7 foot 6 centre from Shanghai|Yao Ming|yao
 The Canadian who invented the sport|James Naismith|naismith
@@ -133,7 +133,7 @@ The island Haiti shares with the Dominican Republic|Hispaniola
 
 Cereal
 The one with the tiger|Frosted Flakes|frosties
-The one that goes snap, crackle, pop|Rice Krispies
+The one that goes snap, crackle, pop|Rice Krispies|krispies|rice bubbles
 The one with the leprechaun|Lucky Charms
 The one the rabbit never gets to eat|Trix
 The one with the sea captain|Cap'n Crunch|captain crunch
@@ -142,7 +142,7 @@ Inventors
 He gets the credit for the light bulb|Thomas Edison|edison
 He made the first phone call|Alexander Graham Bell|graham bell|bell
 The brothers who built the first airplane|Wright brothers|wright|the wrights
-He invented dynamite, then started a peace prize|Alfred Nobel|nobel
+He invented dynamite, then started a peace prize|Alfred Nobel|nobel|noble
 He invented the World Wide Web|Tim Berners-Lee|berners lee
 
 Flags
@@ -202,16 +202,16 @@ The one where you help a frog cross the road|Frogger
 The fighting game with Ryu and Ken|Street Fighter
 
 Open world games
-The series where you steal cars and annoy the police|Grand Theft Auto|gta
+The series where you steal cars and annoy the police|Grand Theft Auto|gta|gta 5|gta v
 The one with dragons and a Dragonborn|Skyrim
-The cowboy series starring Arthur Morgan and John Marston|Red Dead Redemption|red dead
+The cowboy series starring Arthur Morgan and John Marston|Red Dead Redemption|red dead|rdr|rdr2
 The one about Geralt the monster hunter|The Witcher
-The thumbs-up mascot of the Fallout games|Vault Boy|pip boy
+The thumbs-up mascot of the Fallout games|Vault Boy
 
 Canadian culture
 The little round doughnuts from Tim Hortons|Timbits|timbit
 What Canadians call a knit winter hat|Toque|tuque
-The red potato chip flavour Americans don't get|Ketchup
+The red potato chip flavour Canadians grew up on|Ketchup
 What milk comes in, in Ontario|Bags|bag|a bag|plastic bags
 The cocktail made with Clamato|Caesar|bloody caesar
 
@@ -219,15 +219,15 @@ Air travel
 The little book you can't leave the country without|Passport
 What it's called when your body is in the wrong time zone|Jet lag
 A flight that leaves at night and lands in the morning|Red-eye|redeye
-The code for Toronto Pearson|YYZ
 The colour of a plane's black box|Orange
+The code for Toronto Pearson|YYZ
 
 Camping
-What you sleep in|Tent
+The shelter you pitch for the night|Tent
 Marshmallow, chocolate and graham crackers|S'mores
 The thing that always points north|Compass
 The bed you hang between two trees|Hammock
-The itchy plant with three leaves|Poison ivy
+The itchy plant with three leaves|Poison ivy|poison oak
 
 Boats
 You drop it to stay in place|Anchor
@@ -244,18 +244,18 @@ The comet that comes by about every 76 years|Halley's Comet|halleys|halley
 Saturn's biggest moon|Titan
 
 Royals
-The British queen who reigned for 70 years|Elizabeth II|elizabeth|queen elizabeth|elizabeth the second
-The English king with six wives|Henry VIII|henry the eighth|king henry|henry
-The French queen people say told the poor to eat cake|Marie Antoinette
+The British queen who reigned for 70 years|Elizabeth II|elizabeth|queen elizabeth|elizabeth the second|queen elizabeth ii|elizabeth the 2nd|queen elizabeth the second
+The English king with six wives|Henry VIII|henry the eighth|king henry|henry|king henry viii|king henry the eighth|henry the 8th|king henry the 8th
+The French queen people say told the poor to eat cake|Marie Antoinette|antoinette
 The king of Macedon they call the Great|Alexander|alexander the great
-The Sun King who built up Versailles|Louis XIV|louis the fourteenth|louis
+The Sun King who built up Versailles|Louis XIV|louis the fourteenth|louis|king louis|king louis xiv|louis 14
 
 Ancient Rome
 They fought in the arena|Gladiators|gladiator
-The white sheet everybody wore|Toga
+The white cloth Roman citizens draped around themselves|Toga
 The giant stone arena in Rome|Colosseum|coliseum
-He was stabbed on the Ides of March|Julius Caesar
-The twins raised by a wolf|Romulus and Remus
+He was stabbed on the Ides of March|Julius Caesar|caesar
+The twins raised by a wolf|Romulus and Remus|romulus remus|remus and romulus
 
 Greek heroes
 The strongest one|Hercules|heracles
@@ -268,7 +268,7 @@ Painters
 He cut off part of his ear|Vincent van Gogh|van gogh
 He painted soup cans|Andy Warhol|warhol
 He painted melting clocks|Salvador Dalí|dali
-He painted his water lilies over and over|Claude Monet|monet
+He painted his water lilies over and over|Claude Monet|monet|money
 He painted The Scream|Edvard Munch|munch
 
 Sayings
@@ -282,8 +282,8 @@ Foreign languages
 Hello, in Spanish|Hola
 Thank you, in French|Merci
 It means both hi and bye in Italian|Ciao
-Thank you, in Japanese|Arigato
-The Hindi greeting you say with your palms together|Namaste
+Thank you, in Japanese|Arigato|arigato gozaimasu|domo arigato
+Thank you, in Russian|Spasibo|spasiba
 
 Fitness
 The six-pack muscles|Abs|abdominals
@@ -303,15 +303,15 @@ Chinese food
 The dessert with advice inside|Fortune cookie|fortune cookies
 The salty brown stuff in little packets|Soy sauce|soya sauce
 White blocks made from soybeans|Tofu|bean curd
-The general who got a chicken dish named after him|General Tso|tso
-The brunch of little steamed plates on carts|Dim sum
+The brunch of little steamed plates on carts|Dim sum|yum cha
+The general who got a chicken dish named after him|General Tso|tso|general tao|tao
 
 Britain
 What comes with the fish|Chips|fries
 The famous bell in London's clock tower|Big Ben
 What Londoners call the subway|The Tube|underground|the underground
 The nickname of the British flag|Union Jack
-The street where the prime minister lives|Downing Street|downing
+The street where the prime minister lives|Downing Street|downing|10 downing street|10 downing|number 10
 
 Japan
 The sport with enormous wrestlers|Sumo|sumo wrestling
@@ -356,4 +356,4 @@ Plants|The plant that counts to two before it snaps shut|Venus flytrap|venus fly
 Equations|Euler's most famous equation: e to the power of i pi, plus 1, equals this|0
 
 === WRONG GUESSES ===
-chandler, joey, monica, rachel, phoebe, george, kramer, elaine, costanza, funke, central perk, luigi, wario, donkey kong, link, zelda, isabelle, wii u, game boy, boston, abu dhabi, doha, cairo, athens, hanoi, bangkok, pancake, honey, butter, french toast, omelette, frittata, madonna, katy perry, beyonce, shania twain, kesha, adele, paramore, blondie, fleas, ticks, bedbugs, hookworm, squid, seal, beaver, dillinger, gotti, luciano, the scream, starry night, madoff, black dog, crow, raven, pepper, sugar, lamb, goat, hen, turkey, zebra, donkey, jersey, angus, mocha, macchiato, espresso, frappe, cortado, bandit, marshal, jesse james, butch cassidy, doc holliday, calamity jane, hockey, luge, bobsled, kenya, cuba, lebron james, shaquille, lakers, celtics, zombie, ghost, frankenstein, goblin, troll, hydrogen, neon, silver, copper, iron, tin, zinc, titanium, google, sony, nokia, intel, ebay, yahoo, meow, tom, felix, persian, siamese, ragdoll, bengal, errol, scabbers, soccer, dementor, gringotts, kreacher, sirius black, cuba, jamaica, iceland, borneo, bali, tahiti, puerto rico, cheerios, cocoa puffs, froot loops, corn flakes, tesla, marconi, franklin, bill gates, steve jobs, canada, china, albania, egypt, israel, cyprus, algeria, plankton, squidward, doug, recess, timmy turner, korra, zuko, dentist, agoraphobia, bilingual, etymology, zoology, telepathy, rolling stones, the who, queen, pink floyd, pearl jam, foo fighters, coldplay, blur, oasis, everest, k2, kilimanjaro, plato, aristotle, seneca, iraq, turkey, russia, azerbaijan, pitcher plant, sundew, cave, bog, charming, puss in boots, coco, soul, cars, wall e, brave, nerf, polly pocket, yo yo, lite brite, galaga, asteroids, centipede, mortal kombat, tekken, fallout, elden ring, assassins creed, oblivion, timmies, beanie, touque, vinegar, dill pickle, jugs, cartons, martini, visa, boarding pass, red, black, yellow, cabin, sleeping bag, brownie, poison oak, sumac, stern, port, aft, hull, rudder, mile, mast, neptune, mercury, asteroid, comet, satellite, europa, ganymede, victoria, charles, diana, anne boleyn, napoleon, caesar, nero, brutus, augustus, spartacus, robe, tunic, sparta, perseus, theseus, hector, zeus, daedalus, picasso, monet, manet, matisse, renoir, da vinci, dentist, seven, ten, ducks, dust, adios, gracias, bonjour, bonsoir, prego, grazie, konnichiwa, sayonara, triceps, quads, calves, squat, deadlift, plank, lunge, walnut, cashew, pecan, macadamia, spring roll, egg roll, wonton, dumplings, hoisin, brunch, mushy peas, buckingham, tower bridge, metro, abbey road, baker street, judo, karate, yukata, ninja, manga, sonnet, wallaby, wombat, platypus, emu, marmite, ayres, outback, times square, chrysler building, brooklyn, queens, harlem, staten island, scooby, goofy, stewie, benji, balto, halloween, venus, hera, athena, rome, venice, florence, milan
+chandler, joey, monica, rachel, phoebe, george, kramer, elaine, costanza, funke, central perk, luigi, wario, donkey kong, link, zelda, isabelle, wii u, game boy, boston, abu dhabi, doha, cairo, athens, hanoi, bangkok, pancake, honey, butter, french toast, omelette, frittata, madonna, katy perry, beyonce, shania twain, kesha, adele, paramore, blondie, fleas, ticks, bedbugs, hookworm, squid, seal, beaver, dillinger, gotti, luciano, the scream, starry night, madoff, black dog, crow, raven, pepper, sugar, lamb, goat, hen, turkey, zebra, donkey, jersey, angus, mocha, macchiato, espresso, frappe, cortado, bandit, jesse james, butch cassidy, doc holliday, calamity jane, hockey, luge, bobsled, kenya, cuba, lebron james, shaquille, lakers, celtics, zombie, ghost, frankenstein, goblin, troll, hydrogen, neon, silver, copper, iron, tin, zinc, titanium, google, sony, nokia, intel, ebay, yahoo, meow, tom, felix, persian, siamese, ragdoll, bengal, errol, scabbers, soccer, dementor, gringotts, kreacher, sirius black, cuba, jamaica, iceland, borneo, bali, tahiti, puerto rico, cheerios, cocoa puffs, froot loops, corn flakes, tesla, marconi, franklin, bill gates, steve jobs, canada, china, albania, egypt, israel, cyprus, algeria, plankton, squidward, doug, recess, timmy turner, korra, zuko, dentist, agoraphobia, bilingual, etymology, zoology, telepathy, rolling stones, the who, queen, pink floyd, pearl jam, foo fighters, coldplay, blur, oasis, everest, k2, kilimanjaro, plato, aristotle, seneca, iraq, turkey, russia, azerbaijan, pitcher plant, sundew, cave, bog, charming, puss in boots, coco, soul, cars, wall e, brave, nerf, polly pocket, yo yo, lite brite, galaga, asteroids, centipede, mortal kombat, tekken, fallout, elden ring, assassins creed, oblivion, timmies, beanie, touque, vinegar, dill pickle, jugs, cartons, martini, visa, boarding pass, red, black, yellow, cabin, sleeping bag, brownie, sumac, stern, port, aft, hull, rudder, mile, mast, neptune, mercury, asteroid, comet, satellite, europa, ganymede, victoria, charles, diana, anne boleyn, napoleon, nero, brutus, augustus, spartacus, robe, tunic, sparta, perseus, theseus, hector, zeus, daedalus, picasso, monet, manet, matisse, renoir, da vinci, dentist, seven, ten, ducks, dust, adios, gracias, bonjour, bonsoir, prego, grazie, konnichiwa, sayonara, triceps, quads, calves, squat, deadlift, plank, lunge, walnut, cashew, pecan, macadamia, spring roll, egg roll, wonton, dumplings, hoisin, brunch, mushy peas, buckingham, tower bridge, metro, abbey road, baker street, judo, karate, yukata, ninja, manga, sonnet, wallaby, wombat, platypus, emu, marmite, ayres, outback, times square, chrysler building, brooklyn, queens, harlem, staten island, scooby, goofy, stewie, benji, balto, halloween, venus, hera, athena, rome, venice, florence, milan, pip boy

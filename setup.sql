@@ -77,6 +77,10 @@ begin
     raise exception 'bad game' using errcode = '22023';
   end if;
   totals := public.game_totals(p_picks);
+  -- the last bet is capped at $1,000 (MAXBET in game.js), starting December 26, 2026
+  if p_day >= date '2026-12-26' and abs(totals[6] - totals[5]) > 1000 and totals[5] >= 0 then
+    raise exception 'bad bet' using errcode = '22023';
+  end if;
   before := public.daily_stats(p_day);
   if exists (select 1 from public.games g where g.id = p_game) then return before; end if;
   perform pg_advisory_xact_lock(hashtextextended(p_player::text, 0));

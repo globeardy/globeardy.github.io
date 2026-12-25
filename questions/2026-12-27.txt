@@ -30,12 +30,12 @@ Hockey
 What the goalie is protecting|Net|the goal|goal
 Three goals by one player in a game|Hat trick
 The Great One|Wayne Gretzky|gretzky
-The Penguins captain from Cole Harbour, Nova Scotia|Sidney Crosby|crosby
+The longtime Penguins star from Cole Harbour, Nova Scotia|Sidney Crosby|crosby
 The trophy for the NHL's best goalie|Vezina|vezina trophy
 
 Rivers
 The river that carved the Grand Canyon|Colorado|colorado river
-The river that runs through London|Thames|river thames
+The river that runs through London|Thames|river thames|themes|thames river
 The river that runs through Paris|Seine|river seine
 The sacred river in India|Ganges|ganga|ganges river
 The river that runs through Baghdad|Tigris|tigris river
@@ -48,14 +48,14 @@ The one where kids hunt for One-Eyed Willy's treasure|The Goonies
 The one where Harrison Ford hunts replicants|Blade Runner
 
 Bugs
-The one that glows on summer nights|Firefly|lightning bug|fireflies
+The one that glows on summer nights|Firefly|lightning bug|fireflies|glow worm|glowworm
 The one that spreads malaria|Mosquito|mosquitoes
 The one that looks like it's praying|Mantis|praying mantis
 The dung roller that was sacred in ancient Egypt|Scarab|scarab beetle|dung beetle
 A ladybug isn't a true bug. It's really one of these|Beetle|beetles
 
 US presidents
-The one on the five dollar bill|Abraham Lincoln|lincoln
+The one on the five dollar bill|Abraham Lincoln|lincoln|abe lincoln|abe
 The one shot in Dallas in 1963|John F. Kennedy|jfk|kennedy|john kennedy
 The one who resigned over Watergate|Richard Nixon|nixon
 The only one elected four times|Franklin Roosevelt|fdr|roosevelt|franklin d roosevelt
@@ -64,7 +64,7 @@ The first to serve two terms that weren't back to back|Grover Cleveland|clevelan
 Cheese
 The one with the holes|Swiss|swiss cheese|emmental
 The stretchy one on pizza|Mozzarella
-The crumbly one in a Greek salad|Feta
+The crumbly one in a Greek salad|Feta|feta cheese
 The blue one from Italy|Gorgonzola
 The squeaky one from Cyprus you can grill|Halloumi
 
@@ -93,8 +93,8 @@ Slang
 What the T in GOAT stands for|Time
 What the F in FOMO stands for|Fear
 Gen Z's word for charm|Rizz
-Cutting someone off without saying a word|Ghosting
-Oxford's word of the year for 2013, and it needs a phone|Selfie
+Cutting someone off without saying a word|Ghosting|ghost|ghosted
+Oxford's word of the year for 2013|Selfie|selfies
 
 Country music
 She begged Jolene not to take her man|Dolly Parton|dolly|parton
@@ -129,7 +129,7 @@ The American space agency|NASA
 The year people first walked on the Moon|1969
 The first person in space|Yuri Gagarin|gagarin
 The dog the Soviets sent into orbit|Laika
-He stayed in orbit while the other two walked on the Moon|Michael Collins|collins
+He stayed in orbit while the other two on Apollo 11 walked on the Moon|Michael Collins|collins
 
 Shakespeare
 Romeo's girlfriend|Juliet|juliet capulet
@@ -148,9 +148,9 @@ The chemical that makes peppers burn|Capsaicin
 Detectives
 Sherlock's sidekick|Watson|dr watson|john watson|doctor watson
 The British writer behind Murder on the Orient Express|Agatha Christie|christie
-The one in the raincoat with just one more question|Columbo
-The teenage girl who solves mysteries in books|Nancy Drew|drew
 The Belgian with the perfect mustache|Hercule Poirot|poirot
+The teenage girl who solves mysteries in books|Nancy Drew|drew
+The one in the raincoat with just one more question|Columbo
 
 Gems
 The one on most engagement rings|Diamond|diamonds
@@ -163,15 +163,15 @@ Canadian celebrities
 The Deadpool actor from Vancouver|Ryan Reynolds|reynolds
 He got famous singing Baby|Justin Bieber|bieber
 Ace Ventura and The Grinch|Jim Carrey|carrey
-She sang the Titanic song|Celine Dion|celine
-He played Ken in the Barbie movie|Ryan Gosling|gosling
+She sang the Titanic song|Celine Dion|celine|dion
+The Grey's Anatomy and Killing Eve star from Ottawa|Sandra Oh|oh
 
 Fairy tales
 She lost a glass slipper|Cinderella
 She let down her hair|Rapunzel
-The kids who found a house made of candy|Hansel and Gretel
-The little man who spins straw into gold|Rumpelstiltskin
+The kids who found a house made of candy|Hansel and Gretel|hansel gretel
 The last name of the brothers who collected them all|Grimm|the brothers grimm
+The little man who spins straw into gold|Rumpelstiltskin
 
 === ONE IN 8 BILLION ===
 Volcanoes|The 1815 eruption that caused a year without a summer|Tambora|mount tambora|mt tambora

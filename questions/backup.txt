@@ -69,10 +69,10 @@ The Roman city buried by Vesuvius in 79 AD|Pompeii|pompay|herculaneum
 The 1215 document that limited the English king's power|Magna Carta
 
 Canada
-Fries, gravy and cheese curds|Poutine
+Fries, gravy and cheese curds|Poutine|putin
 The nickname for the one dollar coin|Loonie|loony|lunie|looney
 The smallest province|Prince Edward Island|pei|prince edward
-The largest province|Quebec
+The largest province by area|Quebec
 He won a Nobel Prize for discovering insulin in Toronto|Frederick Banting|banting|macleod|john macleod
 
 Brands
@@ -170,7 +170,7 @@ Internet
 What the last W in WWW stands for|Web
 The website made of subreddits|Reddit
 The dog breed in the Doge meme|Shiba Inu|shiba
-The dead app with six-second looping videos|Vine
+The app with six-second looping videos that shut down in 2017|Vine
 What the P in HTTP stands for|Protocol
 
 Money
@@ -240,7 +240,7 @@ Rappers
 The Toronto rapper who made Hotline Bling|Drake
 He had 99 problems|Jay-Z|jay z
 His real name is Calvin Broadus|Snoop Dogg|snoop
-The first rapper to win a Pulitzer Prize|Kendrick Lamar|kendrick
+The first rapper to win a Pulitzer Prize|Kendrick Lamar|kendrick|lamar
 The metal-masked rapper on Madvillainy|MF DOOM|doom
 
 Fast food
@@ -279,7 +279,7 @@ The group that asked who let the dogs out|Baha Men
 The band behind Come On Eileen|Dexys Midnight Runners|dexys
 
 Sneakers
-Nike's line named after number 23 for the Bulls|Jordans|jordan|air jordan|air jordans
+Nike's line named after Michael, the basketball legend|Jordans|jordan|air jordan|air jordans
 The foam clogs full of holes|Crocs|croc
 The skate brand with the checkerboard slip-ons|Vans
 Kanye's sneaker line with Adidas|Yeezy|yeezys
@@ -325,7 +325,7 @@ Johnny Depp's pirate captain|Jack Sparrow|captain jack sparrow|sparrow
 The name of the skull and crossbones flag|Jolly Roger
 The animal that ate Captain Hook's hand|Crocodile|croc
 The real pirate born Edward Teach|Blackbeard
-Spanish silver coins were called pieces of this|Eight
+Spanish silver coins were called pieces of this|Eight|8
 
 Fishing
 What you put on a hook|Bait|worm|worms|a worm|lure
@@ -335,7 +335,7 @@ What a lot of Canadians call a walleye|Pickerel
 The full name of a musky|Muskellunge
 
 Dog breeds
-The wiener dog|Dachshund|sausage dog|doxie
+The wiener dog|Dachshund|sausage dog|doxie|daschund|dachsund|wiener dog
 The spotted firehouse dog|Dalmatian|dalmatians
 Queen Elizabeth's favourite|Corgi|corgis|welsh corgi
 The fluffy Chinese breed with a blue-black tongue|Chow Chow|chow
@@ -352,7 +352,7 @@ Gangster movies
 The one with an offer he can't refuse|The Godfather
 The one with Tony Montana|Scarface
 The Scorsese one narrated by Ray Liotta|Goodfellas
-The state Tony Soprano runs|New Jersey|jersey
+Martin Scorsese's 2019 one with De Niro as Frank Sheeran|The Irishman|irishman
 The fruit that shows up before people die in The Godfather|Oranges|orange
 
 Early 2000s
@@ -384,11 +384,11 @@ The HR guy Michael can't stand|Toby|toby flenderson
 Angela's cat who ended up in the freezer|Sprinkles
 
 Breaking Bad
-What Walter White cooks|Meth|crystal meth|methamphetamine
+The school subject Walter White teaches|Chemistry
 Walter's former student and partner|Jesse|jesse pinkman|pinkman
 The sleazy lawyer with the billboards|Saul Goodman|saul|jimmy mcgill
-Gus Fring's chicken restaurant|Los Pollos Hermanos|pollos hermanos
 The state it takes place in|New Mexico
+Gus Fring's chicken restaurant|Los Pollos Hermanos|pollos hermanos
 
 Zombies
 What zombies want to eat|Brains|brain
@@ -399,7 +399,7 @@ The director of Night of the Living Dead|George Romero|romero
 
 Ghost stories
 The friendly ghost|Casper
-The letter board people use to talk to spirits|Ouija|ouija board
+The letter board people use to talk to spirits|Ouija|ouija board|weegee
 She shows up if you say her name in the mirror|Bloody Mary
 The village haunted by the Headless Horseman|Sleepy Hollow
 The kind of ghost that throws things around|Poltergeist
@@ -407,14 +407,14 @@ The kind of ghost that throws things around|Poltergeist
 Batman
 The clown who wants him dead|Joker
 His butler|Alfred|alfred pennyworth
-The orphaned acrobat who became Robin|Dick Grayson|grayson|robin
+The orphaned acrobat who became Robin|Dick Grayson|grayson|richard grayson
 The asylum where he locks everyone up|Arkham|arkham asylum
 Two-Face's real name|Harvey Dent|dent
 
 Spider-Man
 Who's under the mask, usually|Peter Parker|parker
 The aunt who raised him|Aunt May|may|may parker
-The black alien suit that turned on him|Venom
+The black alien suit that turned on him|Venom|symbiote
 Miles, the other Spider-Man, has this last name|Morales
 The newspaper run by J. Jonah Jameson|Daily Bugle|bugle
 
@@ -423,7 +423,7 @@ The wizard with the grey beard|Gandalf
 The creature who calls the ring precious|Gollum|smeagol
 Frodo's gardener and best friend|Sam|samwise|samwise gamgee
 The elf with the bow|Legolas
-The volcano where the ring gets destroyed|Mount Doom
+The volcano where the ring gets destroyed|Mount Doom|mt doom
 
 Game of Thrones
 He knows nothing|Jon Snow
@@ -491,7 +491,7 @@ The city of the Thrilla, Ali against Frazier|Manila
 Bread
 The long skinny French one|Baguette
 The boiled one with a hole|Bagel
-The Indian flatbread cooked in a tandoor|Naan
+The Indian flatbread cooked in a tandoor|Naan|naan bread
 The dimpled Italian one soaked in olive oil|Focaccia
 The braided Jewish one|Challah
 
@@ -520,7 +520,7 @@ Vegetables
 The one that makes you cry|Onion|onions
 The one that makes Popeye strong|Spinach
 The one you carve in October|Pumpkin|pumpkins
-What the British call an aubergine|Eggplant
+What North Americans call an aubergine|Eggplant
 What the British call a zucchini|Courgette
 
 Snacks
@@ -581,7 +581,7 @@ The maid on The Jetsons|Rosie|rosey
 
 Aliens
 He just wanted to phone home|E.T.
-The number of the secret area in Nevada|51
+The number of the secret area in Nevada|51|area 51|fifty one
 The New Mexico town with the famous 1947 crash|Roswell
 Superman's home planet|Krypton
 Spock's species|Vulcan|vulcans
@@ -597,7 +597,7 @@ Colours
 What you get from red and blue|Purple|violet
 What the C in a CMYK printer stands for|Cyan
 The blue-green named after a duck|Teal
-The dark red named after a French wine region|Burgundy
+The dark red named after a French wine region|Burgundy|bordeaux
 The deep blue once made from crushed lapis lazuli|Ultramarine
 
 European capitals
@@ -610,9 +610,9 @@ The capital of Iceland|Reykjavik
 US states
 The one with Hollywood|California
 The one with the lone star|Texas
-The biggest one|Alaska
+The biggest one by area|Alaska
 The one with Las Vegas|Nevada
-The smallest one|Rhode Island
+The smallest one by area|Rhode Island|road island
 
 Places in Canada
 The giant waterfalls on the American border|Niagara Falls|niagara
@@ -626,7 +626,7 @@ The tallest mountain above sea level|Everest|mount everest|mt everest
 The biggest hot desert|Sahara|sahara desert
 The famous volcano you can see from Tokyo|Mount Fuji|fuji|mt fuji
 The mountains that run through Switzerland|Alps|swiss alps
-The mountains that run down South America|Andes|andes mountains
+The bone-dry desert in northern Chile|Atacama|atacama desert
 
 Ancient Egypt
 The giant triangle tombs|Pyramids|pyramid
@@ -639,7 +639,7 @@ The Middle Ages
 A fighter in shining armour|Knight|knights
 The water around a castle|Moat
 King Arthur's sword|Excalibur
-The plague that killed about a third of Europe|Black Death|bubonic plague|the plague
+The plague that killed about a third of Europe|Black Death|bubonic plague|the plague|black plague
 The catapult that uses a giant counterweight|Trebuchet
 
 Vikings
@@ -658,7 +658,7 @@ The author who created James Bond|Ian Fleming|fleming
 
 Magic
 What gets pulled out of the hat|Rabbit|bunny
-The word you say when you wave the wand|Abracadabra
+The word you say when you wave the wand|Abracadabra|hocus pocus|alakazam|presto
 The escape artist who got out of straitjackets|Harry Houdini|houdini
 Penn's silent partner|Teller
 The magician who froze himself in ice in Times Square|David Blaine|blaine
@@ -666,8 +666,8 @@ The magician who froze himself in ice in Times Square|David Blaine|blaine
 Fairs and circuses
 The ride with the painted horses|Carousel|merry go round
 The giant wheel is named after this man|Ferris|george ferris
-The pink cloud of sugar on a stick|Cotton candy|candy floss
-The Florida city with Disney World|Orlando
+The pink cloud of sugar on a stick|Cotton candy|candy floss|fairy floss
+The big Florida city next to Disney World|Orlando
 The high bar circus acrobats swing from|Trapeze
 
 Baby animals
@@ -688,7 +688,7 @@ Birds
 The one in a tuxedo that can't fly|Penguin
 The one that can talk back to you|Parrot|parrots
 The pink one that stands on one leg|Flamingo
-The flightless one from New Zealand|Kiwi
+The flightless one New Zealanders are nicknamed after|Kiwi
 The fastest animal in the world in a dive|Peregrine falcon|falcon|peregrine
 
 Reptiles
@@ -703,7 +703,7 @@ The picture they take of a broken bone|X-ray
 What they use to listen to your heart|Stethoscope
 The things in your throat that often get taken out|Tonsils|tonsil
 What the cuff on your arm measures|Blood pressure
-The blood type that can be given to almost anyone|O negative
+The blood type that can be given to almost anyone|O negative|o neg|type o negative
 
 Lab science
 What sodium chloride is better known as|Salt|table salt
@@ -716,7 +716,7 @@ Plants
 The prickly one in the desert|Cactus
 The one pandas eat all day|Bamboo
 The tree that acorns fall from|Oak|oak tree
-The pink blossoms Japan throws parties for|Cherry|cherry blossom
+The pink blossoms Japan throws parties for|Cherry|cherry blossom|sakura
 The tallest kind of tree in the world|Redwood|coast redwood|sequoia
 
 === ONE IN 8 BILLION ===
@@ -743,15 +743,15 @@ Black holes|The point past which nothing can escape a black hole|Event horizon|t
 Money|The country whose currency is the ngultrum|Bhutan
 Rosetta Stone|The pharaoh whose decree is written on it|Ptolemy V|ptolemy|ptolemy the fifth|ptolemy 5
 Spies|The dancer executed by France in 1917 for spying for Germany|Mata Hari
-Codes|The British mathematician who helped break Enigma at Bletchley Park|Alan Turing|turing
-Stars|The brightest star in the night sky|Sirius|dog star
+Codes|The British mathematician who helped break Enigma at Bletchley Park|Alan Turing|turing|allen turing
+Stars|The brightest star in the night sky|Sirius|dog star|serious
 Hiccups|The muscle that spasms when you get the hiccups|Diaphragm
 Himalayas|The capital of Bhutan|Thimphu
 Spanish novels|The knight who attacks windmills|Don Quixote|quixote
 Sheet music|The Italian word that tells musicians to gradually speed up|Accelerando
 Proportions|The ratio of about 1.618 that shows up in art and nature|Golden ratio|phi
-The deep|The deepest known point in the ocean|Challenger Deep
+Ocean floor|The deepest known point in the ocean|Challenger Deep|mariana trench|marianas trench
 Architecture|The architect of Barcelona's never-ending church, the Sagrada Família|Antoni Gaudí|gaudi
 Artificial intelligence|The test a machine passes if you can't tell it isn't human|Turing test
-Russia|The last tsar|Nicholas II|nicholas|tsar nicholas|nicholas romanov
+Russia|The last tsar|Nicholas II|nicholas|tsar nicholas|nicholas romanov|romanov|romanoff|nicholas the second
 Minerals|The scale that ranks how hard a mineral is|Mohs|mohs scale
