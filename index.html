@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Globeardy</title>
-<meta name="claude:search" content="Globeardy is a quick trivia board game against the world. Five rounds each deal five new categories with tiles worth 200 to 1000. Right adds the value, wrong takes it away, answers are typed in 15 seconds with autocorrect, and the final score becomes a percentile against a simulated crowd. Sky blue with a globe built from yellow to red tiles, in the vein of quiz show boards and Wordle-style games.">
+<meta name="claude:search" content="Globeardy is a five-round trivia game about flying around the world. Each round deals five new categories, from anime to sharks, with tiles worth $200 to $1,000. Right answers fly a plane around a low poly 3D Earth and rain money, wrong ones burn it and fly you backwards. A perfect game launches a rocket. The last question, One in 8 Billion, lets players wager their bankroll. Scores become a percentile against a simulated crowd, in the vein of quiz show boards and Wordle-style games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&family=Paytone+One&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#63d2ec,#07303c);--ink:light-dark(#08252e,#fff);--soft:light-dark(#a6e6f5,#174c5b);--mute:light-dark(#123f4c,#b3dfe9);--ok:#0f8250;--d:'Paytone One','Arial Black',sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#63d2ec,#07303c);--ink:light-dark(#08252e,#fff);--soft:light-dark(#a6e6f5,#174c5b);--mute:light-dark(#123f4c,#c3e6ee);--ok:#0f8250;--d:'Paytone One','Arial Black',sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Figtree,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background .2s;-webkit-tap-highlight-color:transparent}
@@ -23,11 +23,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:700}
 .bar b{font-weight:900;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .dots{display:flex;gap:5px}.dots i{width:22px;height:22px;border-radius:5px;background:var(--soft);display:block}
-.dots i.now{box-shadow:inset 0 0 0 3px var(--ink)}.dots i.y{background:var(--ok)}.dots i.n{background:var(--ink)}
-.board{display:grid;gap:12px;margin:18px 0}
-.cat h3{font-weight:900;font-size:18px;line-height:1.2;margin-bottom:5px}
+.dots i.now{box-shadow:inset 0 0 0 3px var(--ink)}.dots i.y{background:var(--ok)}.dots i.n{background:#d4184a}
+.board{display:grid;gap:8px}
+.cat h3{font-size:16px;line-height:1.2;margin-bottom:4px}
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.tile{height:clamp(50px,8.6vh,68px);border-radius:9px;background:var(--t);color:var(--on);font-weight:900;font-size:clamp(17px,5vw,23px);letter-spacing:-.02em;display:grid;place-items:center;transition:transform .12s;animation:pop .32s backwards cubic-bezier(.3,1.5,.6,1)}
+.tile{height:clamp(40px,6.1vh,56px);border-radius:9px;background:var(--t);color:var(--on);font-weight:900;font-size:clamp(14px,4.1vw,20px);letter-spacing:-.02em;display:grid;place-items:center;transition:transform .12s;animation:pop .32s backwards cubic-bezier(.3,1.5,.6,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .tile:active{transform:scale(.93)}
 @media(hover:hover){button.tile:hover{transform:translateY(-3px)}}
@@ -35,20 +35,35 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .alt{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .small{font-size:15px;color:var(--mute)}.mid{text-align:center;text-wrap:balance}
 </style>
-<svg id="lines" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" transform="rotate(-16 200 400)"><circle cx="200" cy="400" r="520"/><ellipse cx="200" cy="400" rx="160" ry="520"/><ellipse cx="200" cy="400" rx="420" ry="520"/><path d="M-320 400H720M-280 240H680M-280 560H680M-170 80H570M-170 720H570"/></g></svg>
+<canvas id="world" aria-hidden="true"></canvas>
 <main id="app"><svg class="logo" role="img" aria-label="Globeardy" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 1025 179"><path fill="currentColor" d="M62.6 175.4Q55.2 175.4 48.8 174.4Q42.4 173.4 38.8 172.1L41.9 144Q45.3 144.8 49.4 145.3Q53.5 145.7 57.4 145.7Q70.3 145.7 76.1 140.3Q81.8 134.9 81.8 123.6V114.5Q76.4 125.2 68.4 130.2Q60.5 135.3 48.4 135.3Q34.7 135.3 23.6 129Q12.6 122.7 6.3 111.7Q0 100.8 0 86.6Q0 72.5 6.3 61.8Q12.6 51.2 23.6 45.2Q34.7 39.1 48.4 39.1Q58.1 39.1 67.1 44.3Q76 49.4 80.6 60.9V40.5H121.3V114.9Q121.3 145.9 106 160.7Q90.7 175.4 62.6 175.4ZM61 104.7Q69.4 104.7 75 99.4Q80.6 94.2 80.6 86.8Q80.6 79.5 75 74.6Q69.4 69.8 61 69.8Q52.1 69.8 46.4 74.8Q40.7 79.8 40.7 87.2Q40.7 94.4 46.4 99.5Q52.1 104.7 61 104.7ZM169.1 139.1Q155.3 139.1 146.7 134.5Q138.1 129.8 134.2 121.9Q130.3 114 130.3 104.1V6L171.2 0V98.4Q171.2 102.9 174.1 105.3Q177 107.8 181.7 107.8Q186.3 107.8 191 105.4L193.9 132.4Q189.2 135.7 182.1 137.4Q174.9 139.1 169.1 139.1ZM395.4 139.1Q383.7 139.1 376 134.1Q368.2 129.1 363.6 119.6V137.6H322.9V9.9L364 3.9V60.5Q368.6 49.4 377.2 44.3Q385.9 39.1 395.4 39.1Q408.9 39.1 419.7 45.4Q430.4 51.7 436.7 62.8Q443 73.8 443 88.6Q443 103.3 436.7 114.7Q430.4 126.2 419.7 132.7Q408.9 139.1 395.4 139.1ZM382.8 108.5Q391.1 108.5 396.7 102.9Q402.3 97.3 402.3 89.1Q402.3 81 396.7 75.4Q391.1 69.8 382.8 69.8Q374.8 69.8 369.2 75.1Q363.6 80.4 363.6 88.8Q363.6 97.1 369.2 102.8Q374.8 108.5 382.8 108.5ZM517.2 112Q522.8 112 529.1 110.9Q535.4 109.7 542 106.6L546.6 131.6Q539.4 135.3 531 137.2Q522.6 139.1 511.7 139.1Q492.2 139.1 478.9 132.8Q465.6 126.4 458.8 115.1Q452 103.9 452 89.1Q452 74 459.3 62.8Q466.6 51.6 478.8 45.3Q491 39.1 505.7 39.1Q527.6 39.1 539.2 52.8Q550.9 66.5 550.9 91.7L493.1 99Q499.5 112 517.2 112ZM490 81.2 520.4 74.8Q519.7 68.6 516.2 65.6Q512.7 62.6 507.5 62.6Q499.7 62.6 495.2 67.9Q490.6 73.3 490 81.2ZM607.6 139.1Q594.2 139.1 583.3 132.7Q572.5 126.2 566.2 114.7Q559.9 103.3 559.9 88.6Q559.9 73.8 566.2 62.8Q572.5 51.7 583.3 45.4Q594.2 39.1 607.6 39.1Q617 39.1 626 44.4Q634.9 49.6 639.7 61.6V40.5H680V137.6H639.3V119.6Q634.7 129.1 626.9 134.1Q619.2 139.1 607.6 139.1ZM620.1 108.5Q628.1 108.5 633.7 102.8Q639.3 97.1 639.3 88.8Q639.3 80.4 633.7 75.1Q628.1 69.8 620.1 69.8Q611.8 69.8 606.2 75.4Q600.6 81 600.6 89.1Q600.6 97.3 606.2 102.9Q611.8 108.5 620.1 108.5ZM689 137.6V40.5H729.3V64.7Q733.2 51.6 741.5 45.3Q749.7 39.1 761.1 39.1L766 73.4Q761.3 72.9 756.9 72.9Q729.9 72.9 729.9 95V137.6ZM819.6 139.1Q806.3 139.1 795.4 132.7Q784.6 126.2 778.3 114.7Q772 103.3 772 88.6Q772 73.8 778.3 62.8Q784.6 51.7 795.4 45.4Q806.3 39.1 819.6 39.1Q829.1 39.1 838 44.3Q846.8 49.4 851 60.9V9.9L891.9 3.9V137.6H851.4V119.6Q846.8 129.1 839 134.1Q831.3 139.1 819.6 139.1ZM832.2 108.5Q840.2 108.5 845.8 102.8Q851.4 97.1 851.4 88.8Q851.4 80.4 845.8 75.1Q840.2 69.8 832.2 69.8Q823.9 69.8 818.3 75.4Q812.7 81 812.7 89.1Q812.7 97.3 818.3 102.9Q823.9 108.5 832.2 108.5ZM952.9 175.4Q945.5 175.4 939.1 174.4Q932.7 173.4 929 172.1L932.1 144Q935.6 144.8 939.7 145.3Q943.8 145.7 947.6 145.7Q960.6 145.7 966.3 140.3Q972.1 134.9 972.1 123.6V112.6Q967.4 124.4 958.9 129.7Q950.3 135.1 938.7 135.1Q920.7 135.1 910.8 122Q900.9 108.9 900.9 85.1V40.5H941.8V87.2Q941.8 104.5 954 104.5Q961.6 104.5 966.1 98.3Q970.7 92.1 970.7 82V40.5H1011.6V114.9Q1011.6 145.9 996.3 160.7Q981 175.4 952.9 175.4Z"/><g transform="translate(261.9 87.6) rotate(-16)"><circle r="57" fill="#08252e"/><path fill="#ffe14d" d="M-5.7 -54.1L-5.7 -54.1L-5.6 -54.1L-5.6 -54.1L-5.5 -54.1L-5.3 -54.1L-5.2 -54.1L-5.0 -54.1L-4.8 -54.1L-4.8 -54.1L-7.4 -53.7L-10.1 -53.1L-12.7 -52.3L-15.2 -51.3L-17.7 -50.2L-20.1 -48.9L-22.5 -47.4L-24.8 -45.8L-24.8 -45.8L-25.9 -45.8L-26.8 -45.8L-27.6 -45.8L-28.3 -45.8L-28.8 -45.8L-29.2 -45.8L-29.4 -45.8L-29.5 -45.8L-29.5 -45.8L-26.8 -47.4L-23.9 -48.9L-21.1 -50.2L-18.1 -51.3L-15.0 -52.3L-12.0 -53.1L-8.8 -53.7L-5.7 -54.1Z"/><path fill="#ffbf38" d="M-4.4 -54.1L-4.2 -54.1L-3.9 -54.1L-3.6 -54.1L-3.3 -54.1L-3.0 -54.1L-2.7 -54.1L-2.4 -54.1L-2.1 -54.1L-2.1 -54.1L-3.2 -53.7L-4.3 -53.1L-5.4 -52.3L-6.5 -51.3L-7.6 -50.2L-8.7 -48.9L-9.7 -47.4L-10.7 -45.8L-10.7 -45.8L-12.4 -45.8L-14.1 -45.8L-15.8 -45.8L-17.3 -45.8L-18.8 -45.8L-20.3 -45.8L-21.6 -45.8L-22.9 -45.8L-22.9 -45.8L-20.7 -47.4L-18.6 -48.9L-16.3 -50.2L-14.0 -51.3L-11.7 -52.3L-9.3 -53.1L-6.9 -53.7L-4.4 -54.1Z"/><path fill="#ff9440" d="M-1.5 -54.1L-1.1 -54.1L-0.7 -54.1L-0.4 -54.1L0.0 -54.1L0.4 -54.1L0.7 -54.1L1.1 -54.1L1.5 -54.1L1.5 -54.1L2.3 -53.7L3.1 -53.1L3.8 -52.3L4.6 -51.3L5.4 -50.2L6.1 -48.9L6.8 -47.4L7.5 -45.8L7.5 -45.8L5.7 -45.8L3.8 -45.8L1.9 -45.8L0.0 -45.8L-1.9 -45.8L-3.8 -45.8L-5.7 -45.8L-7.5 -45.8L-7.5 -45.8L-6.8 -47.4L-6.1 -48.9L-5.4 -50.2L-4.6 -51.3L-3.8 -52.3L-3.1 -53.1L-2.3 -53.7L-1.5 -54.1Z"/><path fill="#ff6a4d" d="M2.1 -54.1L2.4 -54.1L2.7 -54.1L3.0 -54.1L3.3 -54.1L3.6 -54.1L3.9 -54.1L4.2 -54.1L4.4 -54.1L4.4 -54.1L6.9 -53.7L9.3 -53.1L11.7 -52.3L14.0 -51.3L16.3 -50.2L18.6 -48.9L20.7 -47.4L22.9 -45.8L22.9 -45.8L21.6 -45.8L20.3 -45.8L18.8 -45.8L17.3 -45.8L15.8 -45.8L14.1 -45.8L12.4 -45.8L10.7 -45.8L10.7 -45.8L9.7 -47.4L8.7 -48.9L7.6 -50.2L6.5 -51.3L5.4 -52.3L4.3 -53.1L3.2 -53.7L2.1 -54.1Z"/><path fill="#d4184a" d="M4.8 -54.1L5.0 -54.1L5.2 -54.1L5.3 -54.1L5.5 -54.1L5.6 -54.1L5.6 -54.1L5.7 -54.1L5.7 -54.1L5.7 -54.1L8.8 -53.7L12.0 -53.1L15.0 -52.3L18.1 -51.3L21.1 -50.2L23.9 -48.9L26.8 -47.4L29.5 -45.8L29.5 -45.8L29.4 -45.8L29.2 -45.8L28.8 -45.8L28.3 -45.8L27.6 -45.8L26.8 -45.8L25.9 -45.8L24.8 -45.8L24.8 -45.8L22.5 -47.4L20.1 -48.9L17.7 -50.2L15.2 -51.3L12.7 -52.3L10.1 -53.1L7.4 -53.7L4.8 -54.1Z"/><path fill="#ffe14d" d="M-34.4 -42.2L-34.3 -42.2L-34.1 -42.2L-33.6 -42.2L-33.0 -42.2L-32.2 -42.2L-31.3 -42.2L-30.2 -42.2L-28.9 -42.2L-28.9 -42.2L-31.1 -39.9L-33.2 -37.4L-35.2 -34.8L-37.0 -32.0L-38.7 -29.1L-40.2 -26.1L-41.5 -22.9L-42.7 -19.7L-42.7 -19.7L-44.5 -19.7L-46.1 -19.7L-47.5 -19.7L-48.7 -19.7L-49.6 -19.7L-50.2 -19.7L-50.6 -19.7L-50.8 -19.7L-50.8 -19.7L-49.4 -22.9L-47.8 -26.1L-46.0 -29.1L-44.0 -32.0L-41.9 -34.8L-39.6 -37.4L-37.1 -39.9L-34.4 -42.2Z"/><path fill="#ffbf38" d="M-26.7 -42.2L-25.2 -42.2L-23.6 -42.2L-22.0 -42.2L-20.2 -42.2L-18.4 -42.2L-16.5 -42.2L-14.5 -42.2L-12.4 -42.2L-12.4 -42.2L-13.4 -39.9L-14.3 -37.4L-15.1 -34.8L-15.9 -32.0L-16.6 -29.1L-17.3 -26.1L-17.9 -22.9L-18.4 -19.7L-18.4 -19.7L-21.4 -19.7L-24.3 -19.7L-27.1 -19.7L-29.8 -19.7L-32.4 -19.7L-34.9 -19.7L-37.2 -19.7L-39.3 -19.7L-39.3 -19.7L-38.3 -22.9L-37.0 -26.1L-35.7 -29.1L-34.1 -32.0L-32.5 -34.8L-30.6 -37.4L-28.7 -39.9L-26.7 -42.2Z"/><path fill="#ff9440" d="M-8.8 -42.2L-6.6 -42.2L-4.4 -42.2L-2.2 -42.2L0.0 -42.2L2.2 -42.2L4.4 -42.2L6.6 -42.2L8.8 -42.2L8.8 -42.2L9.5 -39.9L10.1 -37.4L10.7 -34.8L11.2 -32.0L11.8 -29.1L12.2 -26.1L12.6 -22.9L13.0 -19.7L13.0 -19.7L9.8 -19.7L6.5 -19.7L3.3 -19.7L0.0 -19.7L-3.3 -19.7L-6.5 -19.7L-9.8 -19.7L-13.0 -19.7L-13.0 -19.7L-12.6 -22.9L-12.2 -26.1L-11.8 -29.1L-11.2 -32.0L-10.7 -34.8L-10.1 -37.4L-9.5 -39.9L-8.8 -42.2Z"/><path fill="#ff6a4d" d="M12.4 -42.2L14.5 -42.2L16.5 -42.2L18.4 -42.2L20.2 -42.2L22.0 -42.2L23.6 -42.2L25.2 -42.2L26.7 -42.2L26.7 -42.2L28.7 -39.9L30.6 -37.4L32.5 -34.8L34.1 -32.0L35.7 -29.1L37.0 -26.1L38.3 -22.9L39.3 -19.7L39.3 -19.7L37.2 -19.7L34.9 -19.7L32.4 -19.7L29.8 -19.7L27.1 -19.7L24.3 -19.7L21.4 -19.7L18.4 -19.7L18.4 -19.7L17.9 -22.9L17.3 -26.1L16.6 -29.1L15.9 -32.0L15.1 -34.8L14.3 -37.4L13.4 -39.9L12.4 -42.2Z"/><path fill="#d4184a" d="M28.9 -42.2L30.2 -42.2L31.3 -42.2L32.2 -42.2L33.0 -42.2L33.6 -42.2L34.1 -42.2L34.3 -42.2L34.4 -42.2L34.4 -42.2L37.1 -39.9L39.6 -37.4L41.9 -34.8L44.0 -32.0L46.0 -29.1L47.8 -26.1L49.4 -22.9L50.8 -19.7L50.8 -19.7L50.6 -19.7L50.2 -19.7L49.6 -19.7L48.7 -19.7L47.5 -19.7L46.1 -19.7L44.5 -19.7L42.7 -19.7L42.7 -19.7L41.5 -22.9L40.2 -26.1L38.7 -29.1L37.0 -32.0L35.2 -34.8L33.2 -37.4L31.1 -39.9L28.9 -42.2Z"/><path fill="#ffe14d" d="M-52.6 -13.9L-52.5 -13.9L-52.1 -13.9L-51.4 -13.9L-50.5 -13.9L-49.3 -13.9L-47.9 -13.9L-46.2 -13.9L-44.2 -13.9L-44.2 -13.9L-44.9 -10.5L-45.4 -7.0L-45.7 -3.5L-45.8 -0.0L-45.7 3.5L-45.4 7.0L-44.9 10.5L-44.2 13.9L-44.2 13.9L-46.2 13.9L-47.9 13.9L-49.3 13.9L-50.5 13.9L-51.4 13.9L-52.1 13.9L-52.5 13.9L-52.6 13.9L-52.6 13.9L-53.4 10.5L-54.0 7.0L-54.3 3.5L-54.4 -0.0L-54.3 -3.5L-54.0 -7.0L-53.4 -10.5L-52.6 -13.9Z"/><path fill="#ffbf38" d="M-40.8 -13.9L-38.6 -13.9L-36.2 -13.9L-33.6 -13.9L-30.9 -13.9L-28.1 -13.9L-25.2 -13.9L-22.2 -13.9L-19.0 -13.9L-19.0 -13.9L-19.3 -10.5L-19.5 -7.0L-19.6 -3.5L-19.7 -0.0L-19.6 3.5L-19.5 7.0L-19.3 10.5L-19.0 13.9L-19.0 13.9L-22.2 13.9L-25.2 13.9L-28.1 13.9L-30.9 13.9L-33.6 13.9L-36.2 13.9L-38.6 13.9L-40.8 13.9L-40.8 13.9L-41.4 10.5L-41.8 7.0L-42.1 3.5L-42.2 -0.0L-42.1 -3.5L-41.8 -7.0L-41.4 -10.5L-40.8 -13.9Z"/><path fill="#ff9440" d="M-13.4 -13.9L-10.1 -13.9L-6.8 -13.9L-3.4 -13.9L0.0 -13.9L3.4 -13.9L6.8 -13.9L10.1 -13.9L13.4 -13.9L13.4 -13.9L13.6 -10.5L13.8 -7.0L13.9 -3.5L13.9 -0.0L13.9 3.5L13.8 7.0L13.6 10.5L13.4 13.9L13.4 13.9L10.1 13.9L6.8 13.9L3.4 13.9L0.0 13.9L-3.4 13.9L-6.8 13.9L-10.1 13.9L-13.4 13.9L-13.4 13.9L-13.6 10.5L-13.8 7.0L-13.9 3.5L-13.9 -0.0L-13.9 -3.5L-13.8 -7.0L-13.6 -10.5L-13.4 -13.9Z"/><path fill="#ff6a4d" d="M19.0 -13.9L22.2 -13.9L25.2 -13.9L28.1 -13.9L30.9 -13.9L33.6 -13.9L36.2 -13.9L38.6 -13.9L40.8 -13.9L40.8 -13.9L41.4 -10.5L41.8 -7.0L42.1 -3.5L42.2 -0.0L42.1 3.5L41.8 7.0L41.4 10.5L40.8 13.9L40.8 13.9L38.6 13.9L36.2 13.9L33.6 13.9L30.9 13.9L28.1 13.9L25.2 13.9L22.2 13.9L19.0 13.9L19.0 13.9L19.3 10.5L19.5 7.0L19.6 3.5L19.7 -0.0L19.6 -3.5L19.5 -7.0L19.3 -10.5L19.0 -13.9Z"/><path fill="#d4184a" d="M44.2 -13.9L46.2 -13.9L47.9 -13.9L49.3 -13.9L50.5 -13.9L51.4 -13.9L52.1 -13.9L52.5 -13.9L52.6 -13.9L52.6 -13.9L53.4 -10.5L54.0 -7.0L54.3 -3.5L54.4 -0.0L54.3 3.5L54.0 7.0L53.4 10.5L52.6 13.9L52.6 13.9L52.5 13.9L52.1 13.9L51.4 13.9L50.5 13.9L49.3 13.9L47.9 13.9L46.2 13.9L44.2 13.9L44.2 13.9L44.9 10.5L45.4 7.0L45.7 3.5L45.8 -0.0L45.7 -3.5L45.4 -7.0L44.9 -10.5L44.2 -13.9Z"/><path fill="#ffe14d" d="M-50.8 19.7L-50.6 19.7L-50.2 19.7L-49.6 19.7L-48.7 19.7L-47.5 19.7L-46.1 19.7L-44.5 19.7L-42.7 19.7L-42.7 19.7L-41.5 22.9L-40.2 26.1L-38.7 29.1L-37.0 32.0L-35.2 34.8L-33.2 37.4L-31.1 39.9L-28.9 42.2L-28.9 42.2L-30.2 42.2L-31.3 42.2L-32.2 42.2L-33.0 42.2L-33.6 42.2L-34.1 42.2L-34.3 42.2L-34.4 42.2L-34.4 42.2L-37.1 39.9L-39.6 37.4L-41.9 34.8L-44.0 32.0L-46.0 29.1L-47.8 26.1L-49.4 22.9L-50.8 19.7Z"/><path fill="#ffbf38" d="M-39.3 19.7L-37.2 19.7L-34.9 19.7L-32.4 19.7L-29.8 19.7L-27.1 19.7L-24.3 19.7L-21.4 19.7L-18.4 19.7L-18.4 19.7L-17.9 22.9L-17.3 26.1L-16.6 29.1L-15.9 32.0L-15.1 34.8L-14.3 37.4L-13.4 39.9L-12.4 42.2L-12.4 42.2L-14.5 42.2L-16.5 42.2L-18.4 42.2L-20.2 42.2L-22.0 42.2L-23.6 42.2L-25.2 42.2L-26.7 42.2L-26.7 42.2L-28.7 39.9L-30.6 37.4L-32.5 34.8L-34.1 32.0L-35.7 29.1L-37.0 26.1L-38.3 22.9L-39.3 19.7Z"/><path fill="#ff9440" d="M-13.0 19.7L-9.8 19.7L-6.5 19.7L-3.3 19.7L0.0 19.7L3.3 19.7L6.5 19.7L9.8 19.7L13.0 19.7L13.0 19.7L12.6 22.9L12.2 26.1L11.8 29.1L11.2 32.0L10.7 34.8L10.1 37.4L9.5 39.9L8.8 42.2L8.8 42.2L6.6 42.2L4.4 42.2L2.2 42.2L0.0 42.2L-2.2 42.2L-4.4 42.2L-6.6 42.2L-8.8 42.2L-8.8 42.2L-9.5 39.9L-10.1 37.4L-10.7 34.8L-11.2 32.0L-11.8 29.1L-12.2 26.1L-12.6 22.9L-13.0 19.7Z"/><path fill="#ff6a4d" d="M18.4 19.7L21.4 19.7L24.3 19.7L27.1 19.7L29.8 19.7L32.4 19.7L34.9 19.7L37.2 19.7L39.3 19.7L39.3 19.7L38.3 22.9L37.0 26.1L35.7 29.1L34.1 32.0L32.5 34.8L30.6 37.4L28.7 39.9L26.7 42.2L26.7 42.2L25.2 42.2L23.6 42.2L22.0 42.2L20.2 42.2L18.4 42.2L16.5 42.2L14.5 42.2L12.4 42.2L12.4 42.2L13.4 39.9L14.3 37.4L15.1 34.8L15.9 32.0L16.6 29.1L17.3 26.1L17.9 22.9L18.4 19.7Z"/><path fill="#d4184a" d="M42.7 19.7L44.5 19.7L46.1 19.7L47.5 19.7L48.7 19.7L49.6 19.7L50.2 19.7L50.6 19.7L50.8 19.7L50.8 19.7L49.4 22.9L47.8 26.1L46.0 29.1L44.0 32.0L41.9 34.8L39.6 37.4L37.1 39.9L34.4 42.2L34.4 42.2L34.3 42.2L34.1 42.2L33.6 42.2L33.0 42.2L32.2 42.2L31.3 42.2L30.2 42.2L28.9 42.2L28.9 42.2L31.1 39.9L33.2 37.4L35.2 34.8L37.0 32.0L38.7 29.1L40.2 26.1L41.5 22.9L42.7 19.7Z"/><path fill="#ffe14d" d="M-29.5 45.8L-29.4 45.8L-29.2 45.8L-28.8 45.8L-28.3 45.8L-27.6 45.8L-26.8 45.8L-25.9 45.8L-24.8 45.8L-24.8 45.8L-22.5 47.4L-20.1 48.9L-17.7 50.2L-15.2 51.3L-12.7 52.3L-10.1 53.1L-7.4 53.7L-4.8 54.1L-4.8 54.1L-5.0 54.1L-5.2 54.1L-5.3 54.1L-5.5 54.1L-5.6 54.1L-5.6 54.1L-5.7 54.1L-5.7 54.1L-5.7 54.1L-8.8 53.7L-12.0 53.1L-15.0 52.3L-18.1 51.3L-21.1 50.2L-23.9 48.9L-26.8 47.4L-29.5 45.8Z"/><path fill="#ffbf38" d="M-22.9 45.8L-21.6 45.8L-20.3 45.8L-18.8 45.8L-17.3 45.8L-15.8 45.8L-14.1 45.8L-12.4 45.8L-10.7 45.8L-10.7 45.8L-9.7 47.4L-8.7 48.9L-7.6 50.2L-6.5 51.3L-5.4 52.3L-4.3 53.1L-3.2 53.7L-2.1 54.1L-2.1 54.1L-2.4 54.1L-2.7 54.1L-3.0 54.1L-3.3 54.1L-3.6 54.1L-3.9 54.1L-4.2 54.1L-4.4 54.1L-4.4 54.1L-6.9 53.7L-9.3 53.1L-11.7 52.3L-14.0 51.3L-16.3 50.2L-18.6 48.9L-20.7 47.4L-22.9 45.8Z"/><path fill="#ff9440" d="M-7.5 45.8L-5.7 45.8L-3.8 45.8L-1.9 45.8L0.0 45.8L1.9 45.8L3.8 45.8L5.7 45.8L7.5 45.8L7.5 45.8L6.8 47.4L6.1 48.9L5.4 50.2L4.6 51.3L3.8 52.3L3.1 53.1L2.3 53.7L1.5 54.1L1.5 54.1L1.1 54.1L0.7 54.1L0.4 54.1L0.0 54.1L-0.4 54.1L-0.7 54.1L-1.1 54.1L-1.5 54.1L-1.5 54.1L-2.3 53.7L-3.1 53.1L-3.8 52.3L-4.6 51.3L-5.4 50.2L-6.1 48.9L-6.8 47.4L-7.5 45.8Z"/><path fill="#ff6a4d" d="M10.7 45.8L12.4 45.8L14.1 45.8L15.8 45.8L17.3 45.8L18.8 45.8L20.3 45.8L21.6 45.8L22.9 45.8L22.9 45.8L20.7 47.4L18.6 48.9L16.3 50.2L14.0 51.3L11.7 52.3L9.3 53.1L6.9 53.7L4.4 54.1L4.4 54.1L4.2 54.1L3.9 54.1L3.6 54.1L3.3 54.1L3.0 54.1L2.7 54.1L2.4 54.1L2.1 54.1L2.1 54.1L3.2 53.7L4.3 53.1L5.4 52.3L6.5 51.3L7.6 50.2L8.7 48.9L9.7 47.4L10.7 45.8Z"/><path fill="#d4184a" d="M24.8 45.8L25.9 45.8L26.8 45.8L27.6 45.8L28.3 45.8L28.8 45.8L29.2 45.8L29.4 45.8L29.5 45.8L29.5 45.8L26.8 47.4L23.9 48.9L21.1 50.2L18.1 51.3L15.0 52.3L12.0 53.1L8.8 53.7L5.7 54.1L5.7 54.1L5.7 54.1L5.6 54.1L5.6 54.1L5.5 54.1L5.3 54.1L5.2 54.1L5.0 54.1L4.8 54.1L4.8 54.1L7.4 53.7L10.1 53.1L12.7 52.3L15.2 51.3L17.7 50.2L20.1 48.9L22.5 47.4L24.8 45.8Z"/></g></svg></main>
 <style>
-.home{justify-content:center;gap:18px}.logo{display:block;width:100%;height:auto}.home .logo{max-width:440px;margin:auto}.bar .logo{width:132px}
-.globe{display:block;margin:auto;width:100%;overflow:visible}.home .globe{max-width:min(64vw,36vh,300px)}.end .globe{max-width:210px;margin:18px auto 0}.res .globe{max-width:min(40vw,20vh,170px)}
-#lines{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.09;pointer-events:none}
+.home{gap:12px}.home .logo{margin-top:8px}.logo{display:block;width:100%;height:auto}.home .logo{max-width:440px;margin:auto}.bar .logo{width:132px}
+.dots i.fin{border-radius:50%}.sheet.ask.fin{background:#fff;color:#08252e;--ink:#08252e}.sheet.fin #ans,.sheet.fin .row button{background:#dff3f8}.sheet.fin .row .go{background:#08252e}
+.wag{display:grid;gap:8px}.wag h2{font-size:clamp(30px,8.6vw,42px)}.wag .small{color:#c3e6ee}.fcat{justify-self:center;background:#ffbf38;color:#08252e;font-family:var(--d);font-size:26px;line-height:1.15;padding:9px 20px 11px;border-radius:12px;text-align:center;animation:pop .45s .25s backwards cubic-bezier(.3,1.7,.6,1)}.betv{font-family:var(--d);font-size:54px;line-height:1.05;text-align:center}.wag .big{background:#fff;color:#08252e}
+#bet{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}#bet::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#ffbf38 var(--p),#24505d var(--p))}#bet::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#ffbf38 var(--p),#24505d var(--p))}#bet::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:#ffe14d;border:4px solid #08252e;box-shadow:0 0 0 3px #ffe14d}#bet::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffe14d;border:4px solid #08252e}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quick button{min-height:44px;border-radius:10px;background:#174c5b;font-weight:700;font-size:16px}
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#fx{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+body.space{--bg:#060b1e;--ink:#fff;--soft:#26305c;--mute:#c5cdee;transition:background 1.4s}
+.win{flex:1 1 120px;min-height:110px;position:relative;touch-action:pan-y;cursor:grab}.home .win{min-height:220px}.end .win{flex:none;height:min(62vw,300px)}
+.lead{font-weight:700}.home .logo{cursor:default}
+.sheet{border-radius:22px 22px 0 0;margin:0 -16px -16px;padding:14px 16px 16px}.sheet.dark{background:#08252e;color:#fff;--ink:#fff}.sheet.ask{background:var(--t);color:var(--on);--ink:var(--on)}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}.shead h2{font-size:24px;white-space:nowrap}.shead span{font-size:14px;text-align:right;color:#c3e6ee}
+.pop{text-align:center;padding-top:4px;pointer-events:none}.pop b{display:inline-block;font-family:var(--d);font-weight:400;font-size:clamp(46px,14vw,68px);line-height:1;padding:8px 20px 10px;border-radius:14px;color:#fff;transform:rotate(-3deg);animation:pop .4s backwards cubic-bezier(.3,1.7,.6,1)}.pop.y b{background:#0f8250}.pop.n b{background:#d4184a}.pop p{font-weight:700;margin-top:8px;text-wrap:balance}
+.card{background:#fff;color:#08252e;--ink:#08252e;--bg:#fff;--mute:#41606a;border-radius:20px;padding:14px 18px 16px;position:relative}
+.tot{display:flex;justify-content:space-between;align-items:center;font-weight:700}.tot b{font-family:var(--d);font-weight:400;font-size:38px;line-height:1.1}
+.ansr{border-top:2px solid #dbe8ec;margin:10px 0 14px;padding-top:10px;font-size:16px}.ansr h2{font-size:25px;margin:2px 0}.ansr span{display:block}
+.mini{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}#sec{position:absolute;right:4px}
+.shake{animation:shk .5s}@keyframes shk{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+@media(min-width:1000px){#app{margin:0 0 0 max(24px,4vw);width:520px;justify-content:center}.win,.end .win{position:fixed;left:calc(max(24px,4vw) + 540px);right:20px;top:20px;bottom:20px;height:auto}.sheet{border-radius:22px;margin:12px -16px 0}.pop{padding-top:30px}}
 #sug{min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}#sug button{min-height:40px;padding:0 16px;border-radius:10px;background:#08252e;color:#fff;font-weight:700;font-size:16px}
 .home .demo{display:grid;gap:6px}
 .home li{margin:4px 0}.home ul{margin:0;padding-left:20px}
 .right .dots i.y{box-shadow:inset 0 0 0 3px #fff}.wrong .dots i.n{box-shadow:inset 0 0 0 3px #fff}
 #sec{font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
-body.clue{background:var(--t);color:var(--on);--ink:var(--on)}body.right{background:var(--ok);color:#fff;--ink:#fff}body.wrong{background:#07181e;color:#fff;--ink:#fff}
+
 #time{height:8px;border-radius:9px;background:#0002;margin-top:8px}#time i{display:block;height:100%;border-radius:9px;background:var(--ink)}
-.q{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:18px 0;min-height:130px}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:12px 0 4px;min-height:84px}
 .q p{font-weight:700}
 #ans{height:56px;border-radius:12px;background:#fff;color:#08252e;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;margin-bottom:9px;overflow:hidden;white-space:nowrap}
 #ans::after{content:"";width:3px;height:28px;margin-left:3px;background:#08252e;animation:bl 1s steps(2) infinite}@keyframes bl{to{opacity:0}}
@@ -60,31 +75,32 @@ body.clue{background:var(--t);color:var(--on);--ink:var(--on)}body.right{backgro
 .huge{font-weight:900;white-space:nowrap;font-size:clamp(56px,18.5vw,120px);line-height:.88;letter-spacing:-.02em}
 .hist{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:22px}.hist i{flex:1;background:var(--soft);border-radius:4px 4px 0 0;min-height:3px}.hist i.me{background:#d4184a}
 .ax{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:4px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.path{display:grid;gap:6px;margin:12px 0}.path .tiles{gap:6px}.cell{height:38px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-weight:900;font-size:15px}
-.cell.y{background:var(--ok);color:#fff}.cell.n{background:var(--ink);color:var(--bg)}
+.path{display:grid;gap:6px;margin:12px 0}.path .tiles{gap:6px}.cell{height:38px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-size:13px}
+.cell.y{background:var(--ok);color:#fff}.cell.n{background:#d4184a;color:#fff}
 .end>section{margin-top:26px}.end h3{font-weight:900;font-size:21px}
 .rev{padding:11px 0;border-bottom:2px solid var(--soft)}.rev strong{font-weight:900;display:block}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#08252e;color:#fff;border:2px solid #fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;white-space:nowrap}
-@media(max-height:620px){.row button{height:40px}#ans{height:46px}.board{gap:8px;margin:10px 0}.tile{height:46px}}
+@media(max-height:620px){.row button{height:40px}#ans{height:46px}.board{gap:6px}.tile{height:40px}.q{min-height:64px}}
 </style>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" role="status" hidden></div>
 <script>{
 /* Category, then five clues worth 200, 400, 600, 800, 1000. clue|answer|also accepted */
-const CATS=`Sports
+const CATS=`Jock stuff
 How many players one basketball team has on the court|5
 A perfect score in ten-pin bowling|300
 The tennis major played on grass|Wimbledon
 The Canadian city that hosted the 1976 Summer Olympics|Montreal
 Fencing has three weapons: foil, épée and this one|Sabre|saber
 
-Movies
+Movie night
 The toy cowboy in Toy Story|Woody
 The 1997 movie where the ship sinks and Jack doesn't fit on the door|Titanic
 The director of Jaws, E.T. and Jurassic Park|Steven Spielberg|spielberg
 The hotel in The Shining|Overlook Hotel|overlook|the overlook
 The first movie to win Best Picture at the Oscars|Wings
 
-Food
+Hungry
 The main ingredient in guacamole|Avocado|avocados
 A dip made from chickpeas and tahini|Hummus|houmous
 The Italian dessert with coffee-soaked ladyfingers|Tiramisu
@@ -98,28 +114,28 @@ The smallest country in the world|Vatican City|vatican
 The only country whose flag isn't a rectangle or a square|Nepal
 The country with the most time zones, counting overseas territories|France
 
-Music
+Headphones on
 The instrument with 88 keys|Piano
 Freddie Mercury sang lead for this band|Queen
 Slim Shady is another name for this rapper|Eminem|marshall mathers
 Nirvana's drummer, who went on to start Foo Fighters|Dave Grohl|grohl
 The composer of The Four Seasons|Vivaldi|antonio vivaldi
 
-Science
+Nerd stuff
 What H2O is better known as|Water
 The centre of an atom|Nucleus
 The metal that's liquid at room temperature|Mercury
 The unit of electrical resistance|Ohm|ohms
 How many elements are on the periodic table|118
 
-TV
+Binge watch
 The dad on The Simpsons|Homer|homer simpson
 The paper company on the American version of The Office|Dunder Mifflin
 The coffee shop on Friends|Central Perk
 The chemistry teacher in Breaking Bad|Walter White|heisenberg|walter|mr white
 The city where The Wire takes place|Baltimore
 
-Animals
+Wild animals
 The fastest animal on land|Cheetah
 What you call a group of lions|Pride
 The largest living bird|Ostrich
@@ -133,7 +149,7 @@ The princess Link keeps saving|Zelda|princess zelda
 The Umbrella Corporation is the villain in this horror series|Resident Evil
 The 1998 shooter set at the Black Mesa lab|Half-Life|half life
 
-History
+Old news
 The first president of the United States|George Washington|washington
 The wall that came down in 1989|Berlin Wall|berlin
 The queen of Egypt tied to Caesar and Mark Antony|Cleopatra
@@ -147,7 +163,7 @@ The smallest province|Prince Edward Island|pei|prince edward
 The largest province|Quebec
 He won a Nobel Prize for discovering insulin in Toronto|Frederick Banting|banting|macleod|john macleod
 
-Brands
+Logos and brands
 The fast food chain with golden arches|McDonald's|mcdonalds
 The Swedish furniture store with the meatballs|IKEA
 The shoe brand named after the Greek goddess of victory|Nike
@@ -161,7 +177,7 @@ The boxer known as The Greatest|Muhammad Ali|ali|muhammad|cassius clay|cassius
 One under par on a golf hole|Birdie
 The coach the Super Bowl trophy is named after|Vince Lombardi|lombardi
 
-The body
+Body parts
 The organ that pumps blood|Heart
 The body's largest organ|Skin
 The coloured part of the eye|Iris
@@ -175,14 +191,14 @@ The cat who can never catch Jerry|Tom
 The studio that made Spirited Away|Studio Ghibli|ghibli
 The state South Park is in|Colorado
 
-World food
+Eat the world
 Raw fish on rice, from Japan|Sushi|nigiri
 Spicy fermented cabbage from Korea|Kimchi
 The saffron rice dish from Valencia, Spain|Paella
 Raw fish cured in lime juice, the national dish of Peru|Ceviche|cebiche
 The spongy flatbread served with Ethiopian food|Injera
 
-Words
+Spelling bee
 What you call the letters A, E, I, O and U|Vowels|vowel
 A word that means the same as another word|Synonym
 The fear of spiders|Arachnophobia
@@ -203,14 +219,14 @@ Black Panther's home country|Wakanda
 The metal on Wolverine's skeleton|Adamantium
 The name of Thor's hammer|Mjolnir
 
-Math
+Do the math
 How many sides a pentagon has|5
 12 times 12|144
 The square root of 225|15
 17 times 6|102
 23 squared|529
 
-Books
+Bookworm
 Harry Potter's school|Hogwarts
 The detective who lives at 221B Baker Street|Sherlock Holmes|sherlock|holmes
 The hobbit who carries the ring to Mordor|Frodo|frodo baggins
@@ -224,7 +240,7 @@ The brand with four rings for a logo|Audi
 The Italian brand with a bull for a logo|Lamborghini
 The brand that invented the modern three-point seat belt|Volvo
 
-Clothes
+Drip
 Pants made from denim|Jeans|jean
 The brand that makes Chuck Taylors|Converse
 The French brand with a crocodile logo|Lacoste
@@ -245,21 +261,21 @@ The dog breed in the Doge meme|Shiba Inu|shiba
 The dead app with six-second looping videos|Vine
 What the P in HTTP stands for|Protocol
 
-Money
+Foreign cash
 How many cents are in a quarter|25
 The currency of the United Kingdom|Pound|pounds|pound sterling|sterling|british pound
 The currency of Japan|Yen|japanese yen
 The currency of India|Rupee|rupees|indian rupee
 The currency of Poland|Zloty|polish zloty
 
-Weather
+Bad weather
 The coloured arc you see when sun hits rain|Rainbow
 Balls of ice that fall in a storm|Hail|hailstones
 The calm middle of a hurricane|Eye
 The tall cloud that makes thunderstorms|Cumulonimbus
 The scale used to rate tornadoes|Fujita|fujita scale|enhanced fujita|enhanced fujita scale|ef
 
-Drinks
+Happy hour
 The drink made from roasted beans|Coffee|espresso
 The spirit in a margarita|Tequila
 The spirit in a mojito|Rum|white rum
@@ -278,20 +294,207 @@ The Danish bricks that hurt to step on|LEGO|legos
 Barbie's boyfriend|Ken
 The tower game where you pull out wooden blocks|Jenga
 The spring that walks down stairs|Slinky
-The Japanese virtual pet on a keychain from the 90s|Tamagotchi`.split('\n\n').map(b=>{const[n,...q]=b.split('\n');return{n,q:q.map(l=>{const[c,...a]=l.split('|');return{c,a}})}});
+The Japanese virtual pet on a keychain from the 90s|Tamagotchi
+
+Anime
+The ninja with a nine-tailed fox sealed inside him|Naruto|naruto uzumaki
+The rubber pirate captain in the straw hat|Luffy|monkey d luffy
+The show where writing someone's name in a notebook kills them|Death Note
+The hero who beats everyone with one punch|Saitama|one punch man
+The last name of the brothers in Fullmetal Alchemist|Elric
+
+Pokémon
+The electric mouse who rides on Ash's shoulder|Pikachu
+The fire starter from the original games|Charmander
+The useless fish that turns into Gyarados|Magikarp
+The clone made from Mew's DNA|Mewtwo
+How many Pokémon were in the original games, Mew included|151
+
+Memes
+Getting tricked into clicking a Rick Astley video|Rickroll|rick roll|rickrolled|rickrolling|getting rickrolled
+The permanently annoyed cat who blew up in 2012|Grumpy Cat|tardar sauce
+The gorilla shot at the Cincinnati Zoo in 2016|Harambe
+The green cartoon frog from Boy's Club|Pepe|pepe the frog
+The Baauer song everyone filmed a dance video to in 2013|Harlem Shake
+
+Horror movies
+The killer doll with red hair|Chucky
+The clown in It|Pennywise
+Where Freddy Krueger kills people|Dreams|dream|in dreams|their dreams|in their dreams|nightmares|sleep|in their sleep
+Michael Myers' mask was made from a mask of this Star Trek actor|William Shatner|shatner
+The killer in the first Friday the 13th, and it isn't Jason|Pamela Voorhees|mrs voorhees|jasons mom|jasons mother|his mom|his mother
+
+Rappers
+The Toronto rapper who made Hotline Bling|Drake
+He had 99 problems|Jay-Z|jay z
+His real name is Calvin Broadus|Snoop Dogg|snoop
+The first rapper to win a Pulitzer Prize|Kendrick Lamar|kendrick
+The metal-masked rapper on Madvillainy|MF DOOM|doom
+
+Fast food
+The home of the Whopper|Burger King
+The chain run by the Colonel|KFC|kentucky fried chicken
+The chain that sells the Baconator|Wendy's|wendys
+The chain co-founded by a Maple Leafs defenceman|Tim Hortons|tims|timmies
+The chain that says it has the meats|Arby's|arbys
+
+Cryptids
+The big hairy one in the Pacific Northwest|Bigfoot|sasquatch
+The nickname of the Loch Ness Monster|Nessie
+The big hairy one in the Himalayas|Yeti|abominable snowman
+The red-eyed flying thing from Point Pleasant, West Virginia|Mothman
+The Latin American monster that drains goats|Chupacabra|el chupacabra
+
+Dinosaurs
+The big one with the tiny arms|T. rex|t rex|trex|tyrannosaurus rex|tyrannosaurus
+The one with three horns|Triceratops
+The kitchen-stalking pack hunters in Jurassic Park|Velociraptor|velociraptors|raptor|raptors
+The one with plates down its back and spikes on its tail|Stegosaurus
+The flying reptile that technically isn't a dinosaur|Pterodactyl|pterosaur|pteranodon
+
+Star Wars
+Luke's dad|Darth Vader|vader|anakin|anakin skywalker
+Han Solo's ship|Millennium Falcon|falcon
+The desert planet Luke grew up on|Tatooine
+The gangster slug who hung Han Solo on his wall|Jabba the Hutt|jabba
+The run Han Solo made in less than twelve parsecs|Kessel Run|kessel
+
+One-hit wonders
+The Los del Rio song with the wedding dance|Macarena
+The Vanilla Ice song|Ice Ice Baby
+The PSY song with the horse dance|Gangnam Style
+The group that asked who let the dogs out|Baha Men
+The band behind Come On Eileen|Dexys Midnight Runners|dexys
+
+Sneakers
+Nike's line named after number 23 for the Bulls|Jordans|jordan|air jordan|air jordans
+The foam clogs full of holes|Crocs|croc
+The skate brand with the checkerboard slip-ons|Vans
+Kanye's sneaker line with Adidas|Yeezy|yeezys
+The Reebok shoe you inflate by squeezing the tongue|Pump|reebok pump|pumps
+
+Board games
+The one with Go to Jail and Free Parking|Monopoly
+The one where you sink ships you can't see|Battleship
+The one where the patient's nose buzzes|Operation
+The one where you trade sheep for wheat|Catan|settlers of catan
+The chess move where the king and rook move together|Castling|castle
+
+Pro wrestling
+Dwayne Johnson's ring name|The Rock|rocky maivia
+The wrestler you can't see|John Cena|cena
+The Undertaker's brother in the red mask|Kane
+The Canadian wrestler nicknamed The Hitman|Bret Hart|bret the hitman hart
+The Undertaker threw him off a cage in 1998|Mankind|mick foley
+
+Candy
+The candy that tells you to taste the rainbow|Skittles
+The chocolate bar you're told to break|Kit Kat|kitkat
+The Swiss chocolate bar made of triangles|Toblerone
+The candy E.T. follows|Reese's Pieces|reeses pieces|reeses
+The stretchy candy with jokes on the wrapper|Laffy Taffy
+
+Sharks
+The kind of shark in Jaws|Great white|great white shark
+The shark with a head like a tool|Hammerhead|hammerhead shark
+The giant extinct shark|Megalodon|meg|the meg
+The biggest fish alive today|Whale shark
+What a shark's skeleton is made of instead of bone|Cartilage
+
+Boy bands
+The country BTS is from|South Korea|korea
+Harry Styles' old band|One Direction
+The band behind I Want It That Way|Backstreet Boys
+Justin Timberlake's old band|NSYNC|n sync
+The 80s Boston band with Donnie Wahlberg|New Kids on the Block|nkotb
+
+Pirates
+Johnny Depp's pirate captain|Jack Sparrow|captain jack sparrow|sparrow
+The name of the skull and crossbones flag|Jolly Roger
+The animal that ate Captain Hook's hand|Crocodile|croc
+The real pirate born Edward Teach|Blackbeard
+Spanish silver coins were called pieces of this|Eight
+
+Gone fishing
+What you put on a hook|Bait|worm|worms|a worm|lure
+The bottom feeder with whiskers|Catfish
+The fish that swims upstream to spawn|Salmon
+What a lot of Canadians call a walleye|Pickerel
+The full name of a musky|Muskellunge
+
+Dog breeds
+The wiener dog|Dachshund|sausage dog|doxie
+The spotted firehouse dog|Dalmatian|dalmatians
+Queen Elizabeth's favourite|Corgi|corgis|welsh corgi
+The fluffy Chinese breed with a blue-black tongue|Chow Chow|chow
+The African breed that doesn't bark|Basenji
+
+Disney villains
+Simba's uncle|Scar
+The sea witch in The Little Mermaid|Ursula
+She wants a coat made of puppies|Cruella de Vil|cruella
+The one who curses Sleeping Beauty|Maleficent
+The voodoo man in The Princess and the Frog|Dr. Facilier|facilier|doctor facilier|shadow man
+
+Mob movies
+The one with an offer he can't refuse|The Godfather
+The one with Tony Montana|Scarface
+The Scorsese one narrated by Ray Liotta|Goodfellas
+The state Tony Soprano runs|New Jersey|jersey
+The fruit that shows up before people die in The Godfather|Oranges|orange
+
+Early 2000s
+Apple's music player with the click wheel|iPod
+The movie where you wear pink on Wednesdays|Mean Girls
+Motorola's super thin flip phone|Razr|razor
+Paris Hilton's co-star on The Simple Life|Nicole Richie|nicole ritchie
+The music sharing app with a cat in headphones|Napster
+
+Reality TV
+The show where the tribe has spoken|Survivor
+The chef who yells on Kitchen Nightmares|Gordon Ramsay|ramsay
+The dating show in a villa full of islanders|Love Island
+The Kardashians' mom|Kris Jenner|kris
+The show about a family that sells duck calls|Duck Dynasty`.split('\n\n').map(b=>{const[n,...q]=b.split('\n');return{n,q:q.map(l=>{const[c,...a]=l.split('|');return{c,a}})}});
 
 const LOGO=document.querySelector('.logo').outerHTML;
-const V=[200,400,600,800,1000],ROUNDS=5,SECS=15,KEY='toppercent.v1',app=document.getElementById('app'),$=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('en-CA');
-let store={games:0,best:null,seen:[],game:null};
+/* One in 8 Billion: category|clue|answer|also accepted. All $1,000 hard, or harder. */
+const FINALS=`Space|The largest moon in the solar system|Ganymede
+Words|The word for throwing someone out of a window|Defenestration|defenestrate|defenestrating
+War|The shortest war ever, about 40 minutes in 1896, was Britain against this island|Zanzibar
+Oceans|The only sea on Earth with no coastline|Sargasso Sea|sargasso
+Chemistry|The only letter that doesn't appear anywhere on the periodic table|J
+Capitals|The capital of Mongolia|Ulaanbaatar|ulan bator|ulaan baatar|ulanbator
+The underworld|In Greek myth, drinking from this river made you forget everything|Lethe|river lethe
+Art|The Dutch painter of The Garden of Earthly Delights|Hieronymus Bosch|bosch
+Anatomy|The bone in your throat that isn't attached to any other bone|Hyoid|hyoid bone
+Thought experiments|The physicist who put an imaginary cat in a box|Schrödinger|erwin schrodinger
+Computers|The countess often called the first computer programmer|Ada Lovelace|lovelace|ada
+Lakes|The deepest lake in the world|Lake Baikal|baikal
+Ancient Rome|The emperor who supposedly wanted to make his horse a consul|Caligula
+Novels|Mary Shelley's full title was Frankenstein; or, The Modern this|Prometheus
+Flags|The only country with a modern assault rifle on its flag|Mozambique
+Classical music|The only opera Beethoven ever wrote|Fidelio
+Big numbers|The name for a 1 followed by 100 zeros|Googol
+Exile|The remote island where Napoleon died|Saint Helena|st helena|helena
+Philosophy|If you replace every plank on a ship, is it the same ship? Whose ship was it?|Theseus|ship of theseus|theseus ship
+Black holes|The point past which nothing can escape a black hole|Event horizon|the event horizon
+Money|The country whose currency is the ngultrum|Bhutan
+Rosetta Stone|The pharaoh whose decree is written on it|Ptolemy V|ptolemy|ptolemy the fifth|ptolemy 5
+Spies|The dancer executed by France in 1917 for spying for Germany|Mata Hari
+Codes|The British mathematician who helped break Enigma at Bletchley Park|Alan Turing|turing`.split('\n').map(l=>{const[n,c,...a]=l.split('|');return{n,c,a}});
+const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v2',app=document.getElementById('app'),$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-CA');
+let store={games:0,best:null,seen:[],fin:[],game:null};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{store.game=G;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
 /* The crowd. Simulated for now: 10,000 players with mixed skill and mixed nerve.
    To rank against real people, replace crowd() with sorted scores from a server, one array per round. */
 const FIELD=(()=>{let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},n=()=>r()+r()+r()+r()+r()+r()-3;
-const ease=[2.3,1.45,.7,.05,-.55],out=Array.from({length:ROUNDS},()=>[]);
-for(let i=0;i<1e4;i++){const skill=n()*1.1,nerve=r()*4;let t=0;for(let k=0;k<ROUNDS;k++){const v=Math.max(0,Math.min(4,Math.round(nerve+n()*1.3)));t+=r()<1/(1+Math.exp(-(ease[v]+skill+n()*.7)))?V[v]:-V[v];out[k].push(t)}}
+const ease=[2.3,1.45,.7,.05,-.55],out=Array.from({length:TOTAL},()=>[]);
+for(let i=0;i<1e4;i++){const skill=n()*1.1,nerve=r()*4;let t=0;for(let k=0;k<ROUNDS;k++){const v=Math.max(0,Math.min(4,Math.round(nerve+n()*1.3)));t+=r()<1/(1+Math.exp(-(ease[v]+skill+n()*.7)))?V[v]:-V[v];out[k].push(t)}
+const m=t>0?t:1000,bet=Math.round(m*[0,.25,.5,.5,.75,1,1][Math.floor(r()*7)]/100)*100;out[ROUNDS].push(t+(r()<1/(1+Math.exp(-(skill-.9)))?bet:-bet))}
 return out.map(a=>a.sort((x,y)=>x-y))})();
 const crowd=round=>FIELD[round-1];
 const beat=(sc,round)=>{const a=crowd(round);let lo=0,eq=0;for(const x of a){if(x<sc)lo++;else if(x===sc)eq++;else break}return Math.max(1,Math.min(99,Math.round((lo+eq/2)/a.length*100)))};
@@ -299,9 +502,9 @@ const place=p=>p>=50?'Top '+(100-p)+'%':'Bottom '+p+'%';
 
 /* Autocorrect. DICT is every answer in the game plus everyday words, so a real wrong answer stays wrong
    and a suggestion isn't a giveaway. Returns the corrected text, or the text unchanged. */
-const WORDS=`mile file bike mike wine line nine fine pump food word fort bars cars mark irish nail rain hair tail cake lake snake sale prize price bride green heat earth chin kings rings later metal ground round found rubber reply wood tarzan antonym homonym acronym copper silver gold iron lead zinc tin helium hydrogen oxygen nitrogen carbon volt watt amp joule newton proton neutron electron atom cell jupiter saturn uranus neptune pluto earth moon sun andromeda apollo explorer buzz aldrin toronto vancouver calgary ottawa halifax winnipeg edmonton ontario alberta manitoba nova scotia new brunswick yukon spain portugal greece germany austria australia russia china india japan korea mexico brazil peru chile cuba canada england scotland ireland wales monaco malta switzerland bhutan tibet amazon congo danube london paris berlin rome madrid new york chicago boston detroit denver seattle philadelphia utah texas wyoming nevada arizona kansas epee foil rapier french open us open tennis hockey soccer eagle bogey par albatross touchdown tyson foreman frazier halladay buzz jesse rex scorsese lucas cameron nolan kubrick tarantino guitar violin drums organ harp flute beatles abba kiss drake kanye jay nas snoop bach mozart beethoven handel chopin haydn cobain novoselic homer bart marge pearl saul jesse pinkman central tiger lion leopard horse eagle emu penguin albatross pack herd flock hedgehog echidna wario toad yoshi peach roblox fortnite tetris halo doom quake portal silent hill link lincoln jefferson adams franklin nefertiti isis troy athens sparta donuts toonie nickel dime best burger king wendys wayfair adidas reebok converse vans goodyear bridgestone pirelli lung liver kidney brain muscle pupil retina cornea femur tibia scapula sternum patrick squidward pluto goofy sylvester garfield disney pixar toei montana ramen tempura kimbap bibimbap risotto gazpacho naan pita roti consonants letters rhyme claustrophobia agoraphobia palindrome accent metropolis asgard genosha vibranium steel silver hammer stormbreaker durmstrang poirot watson marple bilbo samwise gandalf huxley bradbury hemingway nemo hook toyota honda mazda dodge chevy bmw mercedes ferrari maserati fiat saab shorts khakis nike vans gucci chanel tweed flannel cotton nylon polyester easter christmas thanksgiving candle dreidel holi eid cinco de mayo burns night wide world twitter facebook tumblr quora poodle corgi husky akita tiktok snapchat program page peso euro dollar franc won yuan ruble krona dinar cloud snow sleet core cumulus cirrus stratus richter saffir beaufort celsius vodka whisky gin brandy vermouth soju shochu cherry blackberry poseidon hades ares apollo athena hera siren unicorn centaur cyclops satyr hydra mega bloks duplo max kirby lincoln logs uno yoyo furby bop it`.split(' ');
+const WORDS=`titan callisto europa phobos styx acheron rembrandt vermeer einstein newton hopper babbage superior tanganyika victoria nero augustus romeo elba corsica cleopatra ramses tutankhamun singularity nepal bhutan sasuke kakashi sakura goku vegeta zoro nami ichigo bleach squirtle bulbasaur raichu mew eevee geodude charizard nyan doge jason freddy michael myers leatherface ghostface spock picard kirk nimoy tupac biggie nas lil wayne future travis scott popeyes subway mcdonalds taco bell kraken loch ness brachiosaurus ankylosaurus luke leia yoda chewbacca hoth naboo endor alderaan boba fett asia skechers fila risk clue scrabble sorry stone cold triple h batista edge jericho mars twix snickers aero starburst nerds taffy tiger shark bull shark mako china north korea westlife hanson five kraken parrot shark whale kidd bass trout pike perch walleye muskrat poodle beagle pug boxer terrier jafar hades gaston hook casino heat sopranos new york apple lemon lime zune blackberry nokia paris limewire kazaa bachelor big brother khloe kourtney kim kendall kylie mile file bike mike wine line nine fine pump food word fort bars cars mark irish nail rain hair tail cake lake snake sale prize price bride green heat earth chin kings rings later metal ground round found rubber reply wood tarzan antonym homonym acronym copper silver gold iron lead zinc tin helium hydrogen oxygen nitrogen carbon volt watt amp joule newton proton neutron electron atom cell jupiter saturn uranus neptune pluto earth moon sun andromeda apollo explorer buzz aldrin toronto vancouver calgary ottawa halifax winnipeg edmonton ontario alberta manitoba nova scotia new brunswick yukon spain portugal greece germany austria australia russia china india japan korea mexico brazil peru chile cuba canada england scotland ireland wales monaco malta switzerland bhutan tibet amazon congo danube london paris berlin rome madrid new york chicago boston detroit denver seattle philadelphia utah texas wyoming nevada arizona kansas epee foil rapier french open us open tennis hockey soccer eagle bogey par albatross touchdown tyson foreman frazier halladay buzz jesse rex scorsese lucas cameron nolan kubrick tarantino guitar violin drums organ harp flute beatles abba kiss drake kanye jay nas snoop bach mozart beethoven handel chopin haydn cobain novoselic homer bart marge pearl saul jesse pinkman central tiger lion leopard horse eagle emu penguin albatross pack herd flock hedgehog echidna wario toad yoshi peach roblox fortnite tetris halo doom quake portal silent hill link lincoln jefferson adams franklin nefertiti isis troy athens sparta donuts toonie nickel dime best burger king wendys wayfair adidas reebok converse vans goodyear bridgestone pirelli lung liver kidney brain muscle pupil retina cornea femur tibia scapula sternum patrick squidward pluto goofy sylvester garfield disney pixar toei montana ramen tempura kimbap bibimbap risotto gazpacho naan pita roti consonants letters rhyme claustrophobia agoraphobia palindrome accent metropolis asgard genosha vibranium steel silver hammer stormbreaker durmstrang poirot watson marple bilbo samwise gandalf huxley bradbury hemingway nemo hook toyota honda mazda dodge chevy bmw mercedes ferrari maserati fiat saab shorts khakis nike vans gucci chanel tweed flannel cotton nylon polyester easter christmas thanksgiving candle dreidel holi eid cinco de mayo burns night wide world twitter facebook tumblr quora poodle corgi husky akita tiktok snapchat program page peso euro dollar franc won yuan ruble krona dinar cloud snow sleet core cumulus cirrus stratus richter saffir beaufort celsius vodka whisky gin brandy vermouth soju shochu cherry blackberry poseidon hades ares apollo athena hera siren unicorn centaur cyclops satyr hydra mega bloks duplo max kirby lincoln logs uno yoyo furby bop it`.split(' ');
 const osa=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]};
-let DICT=null;const dict=()=>{if(!DICT){DICT=new Map();for(const w of WORDS)DICT.set(w,w);for(const c of CATS)for(const q of c.q)for(const a of q.a)if(!/^\d/.test(a))DICT.set(norm(a),norm(a)===norm(q.a[0])?q.a[0].replace(/^The /,''):a)}return DICT};
+let DICT=null;const dict=()=>{if(!DICT){DICT=new Map();for(const w of WORDS)DICT.set(w,w);for(const q of [...CATS.flatMap(c=>c.q),...FINALS])for(const a of q.a)if(!/^\d/.test(a))DICT.set(norm(a),norm(a)===norm(q.a[0])?q.a[0].replace(/^The /,''):a)}return DICT};
 const sound=w=>w.replace(/ph/g,'f').replace(/ck|qu|q/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/^[aeiou]+/,'0').replace(/[aeiouyhw ]/g,'').replace(/(.)\1+/g,'$1');
 function fix(raw,buzzer){const g=norm(raw);if(g.length<3||/^\d/.test(g))return raw;const d=dict();if(d.has(g))return raw;const z=g.replace(/ /g,'');for(const k of d.keys())if(k.replace(/ /g,'')===z)return d.get(k);
 const L=g.length;if(buzzer&&L>=4){const m=[...new Set([...d].filter(([k])=>k.startsWith(g)&&L>=k.length*.55).map(x=>x[1]))];if(m.length===1)return m[0]}
@@ -314,61 +517,173 @@ return raw}
 
 /* G: deal[round][5 category ids], picks[{c,t,g,ok}], phase board|clue|res|end */
 let G=null,tick=0;
-const score=()=>G.picks.reduce((s,p)=>s+(p.ok?V[p.t]:-V[p.t]),0),item=p=>CATS[p.c].q[p.t];
+const worth=p=>p.f!=null?p.bet:V[p.t],score=()=>G.picks.reduce((s,p)=>s+(p.ok?1:-1)*worth(p),0),item=p=>p.f!=null?FINALS[p.f]:CATS[p.c].q[p.t];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/^(what|who|where) (is|are|was|were) /,'').replace(/^(the|a|an) /,'').replace(/ +/g,' ').trim();
 const right=(g,as)=>{g=norm(g);return !!g&&as.some(a=>{a=norm(a);if(g===a||g.replace(/ /g,'')===a.replace(/ /g,''))return true;return false})};
 function deal(){const a=CATS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-/* 25 of the 30 categories, no repeats in a game. Ones you've answered most sit out first. */
+/* 25 of the categories, no repeats in a game. Ones you've answered most sit out first. */
 const used=c=>store.seen.filter(s=>s[0]===c).length,out=[...a].sort((x,y)=>used(y)-used(x)).slice(0,a.length-25),k=a.filter(c=>!out.includes(c));
 return Array.from({length:ROUNDS},(_,r)=>k.slice(r*5,r*5+5))}
-function start(){G={deal:deal(),picks:[],phase:'board'};save();render()}
-function render(){clearInterval(tick);document.body.className='';app.className=G?G.phase:'home';scrollTo(0,0);G?({board,clue,res,end})[G.phase]():home()}
-const top_=()=>`<div class="bar"><div class="dots" aria-label="Round ${Math.min(ROUNDS,G.picks.length+1)} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,i)=>{const p=G.picks[i],done=p&&p.ok!=null;return `<i class="${done?(p.ok?'y':'n'):i===G.picks.filter(x=>x.ok!=null).length?'now':''}"></i>`}).join('')}</div><b>${fmt(G.phase==='clue'?score()+V[G.picks.at(-1).t]:score())}</b></div>`;
-/* The globe is the board: five bands for five rounds, five columns for five values.
-   globe(null, spin) draws the full-colour one, globe(picks) lights only the tiles you took. */
-const RAMP=['#ffe14d','#ffbf38','#ff9440','#ff6a4d','#d4184a'],rad=Math.PI/180;
-function globe(picks,spin=0){let o='';const N=6,pt=(la,lo)=>(95.5*Math.cos(la*rad)*Math.sin(lo*rad)).toFixed(1)+' '+(-95.5*Math.sin(la*rad)).toFixed(1);
-for(let i=0;i<5;i++)for(let j=-1;j<6;j++){const a=Math.min(84,86.8-36*i),b=Math.max(-84,57.2-36*i),l=Math.max(-90,-86.8+36*j+spin),r=Math.min(90,-57.2+36*j+spin);if(r-l<.5)continue;
-const p=[];for(let k=0;k<=N;k++)p.push(pt(a,l+(r-l)*k/N));for(let k=0;k<=N;k++)p.push(pt(a+(b-a)*k/N,r));for(let k=0;k<=N;k++)p.push(pt(b,r+(l-r)*k/N));for(let k=0;k<=N;k++)p.push(pt(b+(a-b)*k/N,l));
-let f=RAMP[Math.abs(((j-shift)%8+8)%8-0)>4?8-(((j-shift)%8+8)%8):((j-shift)%8+8)%8];if(picks){const q=picks[i],hit=q&&q.ok!=null&&q.t===j;f=hit?(q.ok?'#2fd184':'#d4184a'):'#174c5b'}
-o+=`<path d="M${p.join('L')}Z" fill="${f}"/>`}
-return `<g transform="rotate(-16)"><circle r="100" fill="#08252e" ${picks?'stroke="#fff" stroke-width="2.5"':''}/>${o}</g>`}
-let shift=0,raf=0;const globeSvg=(p,l)=>`<svg class="globe" viewBox="-102 -102 204 204" role="img" aria-label="${l}">${globe(p)}</svg>`;
-function spin(){cancelAnimationFrame(raf);shift=0;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const g=$('.home .globe');let last=0,z=performance.now();
-const f=t=>{if(!g.isConnected)return;raf=requestAnimationFrame(f);if(t-last<32)return;last=t;const d=Math.max(0,(t-z)/1000*14);shift=Math.floor(d/36);g.innerHTML=globe(null,d%36)};raf=requestAnimationFrame(f)}
-function home(){shift=0;app.innerHTML=`${LOGO}${globeSvg(null,'A globe made of coloured tiles')}<p class="mid">Trivia against the world. Five rounds, one pick each. Bigger numbers are harder, and a wrong answer costs what it was worth.</p>
-<div><button class="big" id="go">Play</button>${store.best!=null?`<p class="small mid" style="margin-top:12px">Your best: ${fmt(store.best)}, ${place(beat(store.best,ROUNDS)).toLowerCase()}</p>`:''}</div>
-<p class="small mid">The world is 10,000 simulated players until real scores are hooked up.</p>`;spin();$('#go').onclick=start}
-function board(){const r=G.picks.length;app.innerHTML=top_()+`<h2 style="margin-top:10px">Round ${r+1}. ${r===ROUNDS-1?'Last pick.':'Pick one.'}</h2>${r?`<p class="small">Right now: ${place(beat(score(),r)).toLowerCase()} after ${r} ${r>1?'rounds':'round'}</p>`:'<p class="small">Wrong answers cost the same as right ones pay.</p>'}
-<div class="board">${G.deal[r].map((c,y)=>`<section class="cat"><h3>${esc(CATS[c].n)}</h3><div class="tiles">${V.map((v,t)=>`<button class="tile t${t}" data-c="${c}" data-t="${t}" aria-label="${esc(CATS[c].n)} for ${v}" style="animation-delay:${(y+t)*28}ms">${v}</button>`).join('')}</div></section>`).join('')}</div>`;
-app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});G.t0=Date.now();G.typed='';G.phase='clue';store.seen.push([c,t]);store.seen=store.seen.slice(-120);save();render()})}
-function clue(){const p=G.picks.at(-1),it=item(p),num=/^\d+$/.test(it.a[0]);document.body.className='clue t'+p.t;
+function start(){const fp=FINALS.map((_,i)=>i).filter(i=>!store.fin.includes(i));G={deal:deal(),picks:[],phase:'board',final:fp[Math.floor(Math.random()*fp.length)]};save();render()}
+/* The plane follows the score: $1,000 is a fifth of the way around, so a perfect $5,000 is one full lap. */
+const FLIGHT=window.FLIGHT={from:0,to:0,t0:0,dur:1,win:0,idle:0,k(n){const x=Math.max(0,Math.min(1,(n-this.t0)/this.dur));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},at(n){return this.from+(this.to-this.from)*this.k(n)},busy(n){return n>=this.t0&&n<this.t0+this.dur},
+set(v){this.from=this.to=v;this.t0=0;this.dur=1},fly(a,b){this.from=a;this.to=b;this.t0=performance.now()+350;this.dur=calm?1:Math.min(5200,900+Math.abs(b-a)*1.7)}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STOPS=['Toronto','Halifax','the water off Newfoundland','the middle of the Atlantic','the Azores','Lisbon','Algeria','Libya','Saudi Arabia','Oman','Mumbai','the Bay of Bengal','southern China','central China','the water off South Korea','Tokyo','the Pacific','the middle of the Pacific','Midway Atoll','the water near Hawaii','Honolulu','the Pacific again','the water off California','Arizona','Missouri'];
+const where=s=>STOPS[((Math.round(s/200)%25)+25)%25];
+const perfect=()=>G.picks.length===TOTAL&&G.picks.every(p=>p.ok&&(p.f!=null||p.t===4));
+const FINAL='One in 8 Billion',bank=()=>score()>0?score():1000,heat=b=>b>=800?4:b>=600?3:b>=400?2:b>=200?1:0;
+const FWIN=["One in 8 billion. That was you.","Almost nobody knows that.","You can bring that one up at dinner."],FLOSE=["8 billion people, and most of them missed it too.","You bet on yourself. Fair enough.","So close to being insufferable about it."];
+const WIN=[["Two hundred bucks. Don't spend it all at once.","That was the easiest one up there.","Lunch money.","The plane barely moved."],["Fine. Not exactly brave.","A start.","That covers gas."],["Now you're moving.","Solid pick.","Respectable."],["Big money.","That was a hard one.","Most people miss that."],["A thousand bucks. Nice.","That's how you win this.","Make it rain."]];
+const LOSE=[["You missed the easy one.","It was the $200 one.","Tough look."],["There goes the gas money.","Not great.","That one stings."],["Six hundred up in smoke.","Turning around.","Ouch."],["That hurt.","Eight hundred, gone.","Expensive guess."],["A thousand bucks, on fire.","Bankrupt behaviour.","You went for it. It went badly."]];
+function render(){clearInterval(tick);document.body.className=FLIGHT.win?document.body.className:'';app.className=G?G.phase:'home';scrollTo(0,0);G?({board,wager,clue,res,end})[G.phase]():home()}
+const top_=()=>{const n=G.picks.filter(x=>x.ok!=null).length;return `<div class="bar"><div class="dots" aria-label="${n} of ${TOTAL} questions played">${Array.from({length:TOTAL},(_,i)=>{const p=G.picks[i];return `<i class="${i===ROUNDS?'fin ':''}${p&&p.ok!=null?(p.ok?'y':'n'):i===n?'now':''}"></i>`}).join('')}</div><b id="tot">${fmt(G.phase==='clue'?score()+worth(G.picks.at(-1)):score())}</b></div>`};
+let taps=0;
+function home(){FLIGHT.win=0;FLIGHT.idle=1;FLIGHT.set(0);app.innerHTML=`${LOGO}<div class="win"></div>
+<p class="mid lead">Five rounds of trivia, then one last question you bet on. Right answers fly you around the world. Wrong ones cost you.</p>
+<button class="big" id="go">Play</button>${store.best!=null?`<p class="small mid">Your best: ${fmt(store.best)}, ${place(beat(store.best,TOTAL)).toLowerCase()}</p>`:''}
+<p class="small mid">You're ranked against 10,000 simulated players until real scores are hooked up.</p>`;$('#go').onclick=start;
+taps=0;$('.logo').onclick=()=>{if(++taps>=5)demo()}}
+/* Tap the logo five times to preview the perfect ending without playing it. */
+function demo(){const d=deal();G={demo:1,deal:d,picks:[...d.map(r=>({c:r[0],t:4,ok:true,g:'x',raw:'x',qp:0})),{f:0,bet:5000,t:4,ok:true,g:'x',raw:'x',qp:0}],phase:'res'};FLIGHT.idle=0;FLIGHT.fly(5000,10000);render()}
+function board(){FLIGHT.idle=0;const r=G.picks.length;if(!FLIGHT.busy(performance.now()))FLIGHT.set(score());app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark"><div class="shead"><h2>Round ${r+1}</h2><span>${r?place(beat(score(),r))+' right now':'Misses cost full price'}</span></div>
+<div class="board">${G.deal[r].map((c,y)=>`<section class="cat"><h3>${esc(CATS[c].n)}</h3><div class="tiles">${V.map((v,t)=>`<button class="tile t${t}" data-c="${c}" data-t="${t}" aria-label="${esc(CATS[c].n)} for $${v}" style="animation-delay:${(y+t)*28}ms">$${v}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});G.t0=Date.now();G.typed='';G.phase='clue';store.seen.push([c,t]);store.seen=store.seen.slice(-200);save();render()})}
+/* The last question. The game picks the category, you pick how much to risk before you see it. */
+function wager(){FLIGHT.idle=0;const sc=score(),m=bank(),f=FINALS[G.final];if(!FLIGHT.busy(performance.now()))FLIGHT.set(sc);G.bet=Math.min(m,G.bet??Math.round(m/200)*100);
+app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark wag"><p class="mid small">Last question</p><h2 class="mid">${FINAL}</h2><p class="mid">The category is</p><div class="fcat">${esc(f.n)}</div><p class="mid small">${sc>0?"It's as hard as it gets. Bet as much of your money as you want.":"You're broke, so the house will spot you up to $1,000. It's as hard as it gets."}</p>
+<div class="betv" id="bv" aria-live="polite"></div><input type="range" id="bet" min="0" max="${m}" step="100" value="${G.bet}" aria-label="Your bet"><div class="quick">${[['Nothing',0],['Half',Math.round(m/200)*100],['Everything',m]].map(([n,v])=>`<button data-b="${v}">${n}</button>`).join('')}</div><button class="big" id="lock"></button></div>`;
+const up=()=>{$('#bv').textContent=fmt(G.bet);$('#bet').style.setProperty('--p',G.bet/m*100+'%');$('#lock').textContent=G.bet===m?(sc>0?'Bet it all':'Bet '+fmt(m)):G.bet?'Bet '+fmt(G.bet):'Bet nothing';save()};
+$('#bet').oninput=e=>{G.bet=+e.target.value;up()};app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{G.bet=+b.dataset.b;$('#bet').value=G.bet;up()});up();
+$('#lock').onclick=()=>{G.picks.push({f:G.final,bet:G.bet,t:heat(G.bet),g:'',ok:null});G.t0=Date.now();G.typed='';G.phase='clue';store.fin.push(G.final);store.fin=store.fin.slice(-FINALS.length+3);save();render()}}
+function clue(){FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),num=/^\d+$/.test(it.a[0]);if(!FLIGHT.busy(performance.now()))FLIGHT.set(score()+worth(p));
 const k=c=>`<button data-k="${c}">${c}</button>`,row=s=>`<div class="row">${[...s].map(k).join('')}`;
-app.innerHTML=top_()+`<div id="time"><i></i></div><div class="q"><p>${esc(CATS[p.c].n)} for ${V[p.t]}</p><div id="sec" role="timer"></div><h2>${esc(it.c)}</h2></div><div id="sug"></div><div id="ans" aria-live="off"></div><div class="keys${num?' pad':''}">${num?row('123')+'</div>'+row('456')+'</div>'+row('789')+'</div><div class="row"><button class="w" data-k="del">Del</button>'+k('0')+'<button class="w go" data-k="enter">Enter</button></div>'
-:row('QWERTYUIOP')+'</div>'+row('ASDFGHJKL')+'</div>'+row('ZXCVBNM')+'<button class="w" data-k="del">Del</button></div><div class="row"><button class="sp" data-k=" ">Space</button><button class="w go" data-k="enter">Enter</button></div>'}</div>`;
+app.innerHTML=top_()+`<div class="win"></div><div class="sheet ask ${p.f!=null?'fin':'t'+p.t}"><div id="time"><i></i></div><div class="q"><p>${label(p)}</p><h2>${esc(it.c)}</h2></div><div class="mini"><div id="sug"></div><div id="sec" role="timer"></div></div><div id="ans" aria-live="off"></div><div class="keys${num?' pad':''}">${num?row('123')+'</div>'+row('456')+'</div>'+row('789')+'</div><div class="row"><button class="w" data-k="del">Del</button>'+k('0')+'<button class="w go" data-k="enter">Enter</button></div>'
+:row('QWERTYUIOP')+'</div>'+row('ASDFGHJKL')+'</div>'+row('ZXCVBNM')+'<button class="w" data-k="del">Del</button></div><div class="row"><button class="sp" data-k=" ">Space</button><button class="w go" data-k="enter">Enter</button></div>'}</div></div>`;
 show();const run=()=>{const s=(Date.now()-G.t0)/1000;$('#time i').style.width=Math.max(0,100-s/SECS*100)+'%';$('#sec').textContent=Math.max(0,Math.ceil(SECS-s));if(s>=SECS)answer(1)};
 if(Date.now()-G.t0>=SECS*1000)return answer(1);run();tick=setInterval(run,100)}
 function key(c){if(G?.phase!=='clue')return;const num=/^\d+$/.test(item(G.picks.at(-1)).a[0]);
 if(c==='enter'){if(G.typed.trim())answer();return}
 if(c==='del')G.typed=G.typed.slice(0,-1);else if(G.typed.length<24&&(num?/^\d$/:/^[A-Za-z0-9 ]$/).test(c)&&(c!==' '||G.typed))G.typed+=c.toUpperCase();save();show()}
-function show(){$('#ans').textContent=G.typed;const f=fix(G.typed),b=$('#sug');b.innerHTML=f!==G.typed?`<button data-fix="1">${esc(f)}</button>`:'';}
-function answer(buzzer){if(G.phase!=='clue')return;const p=G.picks.at(-1);p.raw=G.typed.trim();p.g=p.raw&&fix(p.raw,buzzer);p.buzzer=!!buzzer;p.ok=right(p.g,item(p).a);G.typed='';G.phase='res';
-if(G.picks.length===ROUNDS){store.games++;store.best=store.best==null?score():Math.max(store.best,score())}save();render()}
+function show(){$('#ans').textContent=G.typed;const f=fix(G.typed),b=$('#sug');b.innerHTML=f!==G.typed?`<button data-fix="1">${esc(f)}</button>`:''}
+function answer(buzzer){if(G.phase!=='clue')return;const p=G.picks.at(-1),old=score()+worth(p);p.raw=G.typed.trim();p.g=p.raw&&fix(p.raw,buzzer);p.buzzer=!!buzzer;p.ok=right(p.g,item(p).a);p.qp=Math.random();G.typed='';G.phase='res';
+if(G.picks.length===TOTAL){store.games++;store.best=store.best==null?score():Math.max(store.best,score())}FLIGHT.fly(old,score());save();render();money(p.ok,p.t)}
+const label=p=>p.f!=null?`${FINAL}, for ${fmt(p.bet)}`:`${esc(CATS[p.c].n)} for $${V[p.t]}`;
 const said=p=>!p.g?'Out of time, nothing typed':p.g.toLowerCase()!==p.raw?.toLowerCase()?`You typed ${esc(p.raw.toLowerCase())}, taken as ${esc(p.g)}`:`${p.buzzer?'Time ran out on':'You said'} ${esc(p.g.toLowerCase())}`;
-function res(){const p=G.picks.at(-1),it=item(p),last=G.picks.length===ROUNDS;document.body.className=p.ok?'right':'wrong';
-app.innerHTML=top_()+`<div class="q res">${globeSvg(G.picks,'Your picks so far')}<b>${p.ok?'+':'-'}${V[p.t]}</b><p>${esc(it.c)}</p><h2>${esc(it.a[0])}</h2>${p.ok&&p.g.toLowerCase()===p.raw.toLowerCase()?'':`<p>${said(p)}</p>`}</div><button class="big" id="nx">${last?'See where you landed':'Round '+(G.picks.length+1)}</button>`;$('#nx').onclick=next}
-function next(){G.phase=G.picks.length===ROUNDS?'end':'board';save();render()}
-function end(){const sc=score(),b=beat(sc,ROUNDS),a=crowd(ROUNDS),bins=Array(21).fill(0),bi=x=>Math.max(0,Math.min(20,Math.round((x+5000)/500)));for(const x of a)bins[bi(x)]++;const mx=Math.max(...bins),all=G.picks.map(p=>p.ok);
-app.innerHTML=`<div class="bar">${LOGO}<b>${fmt(sc)}</b></div>${globeSvg(G.picks,'Your five picks on the globe, one band per round')}<p style="font-weight:700;margin-top:18px">Against the world</p><h1 class="huge">${place(b)}</h1><p style="margin-top:12px">You beat ${b}% of the world.${all.every(Boolean)&&sc<2500?' Five for five, but you played it too safe.':''}</p>
-<div><div class="hist" role="img" aria-label="Spread of scores with yours marked">${bins.map((n,i)=>`<i class="${i===bi(sc)?'me':''}" style="height:${Math.max(i===bi(sc)?8:2,n/mx*100)}%"></i>`).join('')}</div><div class="ax"><span>-5,000</span><span>0</span><span>5,000</span></div><p class="small">Your score is the red bar. The world is 10,000 simulated players for now.</p></div>
-<section><button class="big" id="sh">Copy result</button><button class="alt" id="ag">Play again</button></section>
-<section><h3>Your picks</h3><div class="path">${G.picks.map(p=>`<div class="tiles">${V.map((v,t)=>`<div class="cell ${t===p.t?(p.ok?'y':'n'):''}">${t===p.t?(p.ok?'+':'-')+v:''}</div>`).join('')}</div>`).join('')}</div>
-${G.picks.map(p=>`<div class="rev"><span class="small">${esc(CATS[p.c].n)} for ${V[p.t]}</span><br>${esc(item(p).c)}<strong>${esc(item(p).a[0])}</strong>${p.ok?'':`<span class="small">${said(p)}</span>`}</div>`).join('')}</section>`;
-$('#ag').onclick=start;$('#sh').onclick=async()=>{const t=`Globeardy: ${place(b)}\n${G.picks.map(p=>V.map((_,t)=>t===p.t?(p.ok?'🟩':'🟥'):'⬜').join('')).join('\n')}\n${fmt(sc)} points`;let m='Copied';try{await navigator.clipboard.writeText(t)}catch(e){m='Copy was blocked here'}const o=$('#toast');o.textContent=m;o.hidden=false;setTimeout(()=>o.hidden=true,2000)}}
+function res(){FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),last=G.picks.length===TOTAL,sc=score(),pf=perfect(),Q=p.f!=null?(p.ok?FWIN:FLOSE):(p.ok?WIN:LOSE)[p.t],live=FLIGHT.t0>0;if(!live)FLIGHT.set(sc);
+app.innerHTML=top_()+`<div class="win" data-pad="118"><div class="pop ${p.ok?'y':'n'}"><b>${p.ok?'+':'-'}${fmt(worth(p))}</b><p>${sc<0&&!p.ok?"You're in debt.":Q[Math.floor((p.qp||0)*Q.length)]}</p></div></div>
+<div class="card"><div class="tot"><span>Total</span><b id="tot2"></b></div><p id="loc" class="small"></p><div class="ansr"><span>${esc(it.c)}</span><h2>${esc(it.a[0])}</h2>${G.demo||p.ok&&p.g.toLowerCase()===p.raw.toLowerCase()?'':`<span>${said(p)}</span>`}</div><button class="big" id="nx">${last?'See where you landed':G.picks.length===ROUNDS?'The last question':'Round '+(G.picks.length+1)}</button></div>`;$('#nx').onclick=next;
+let done=0;const count=()=>{const n=performance.now(),v=Math.round(FLIGHT.at(n)/10)*10,f=n>=FLIGHT.t0+FLIGHT.dur;$('#tot').textContent=$('#tot2').textContent=fmt(f?sc:v);if(!f)$('#loc').textContent='Over '+where(v);else if(!done){done=1;$('#loc').textContent=pf?'Nothing left to see here. Leaving Earth.':sc===5000?'All the way around the world.':(sc<0?'Flown backwards to ':sc===0?'Back at ':'You made it to ')+where(sc);if(pf&&!FLIGHT.win){FLIGHT.win=live?n:n-9e3;if(live)money(true,4)}clearInterval(tick)}};count();if(!done)tick=setInterval(count,40)}
+function next(){G.phase=G.picks.length===TOTAL?'end':G.picks.length===ROUNDS?'wager':'board';for(const m of P)m.life=Math.min(m.life,.45);fire=null;if(!G.demo)save();render()}
+function end(){FLIGHT.idle=0;const sc=score(),b=beat(sc,TOTAL),a=crowd(TOTAL),bins=Array(21).fill(0),bi=x=>Math.max(0,Math.min(20,Math.round((x+6000)/800)));for(const x of a)bins[bi(x)]++;const mx=Math.max(...bins),pf=perfect();if(!FLIGHT.busy(performance.now()))FLIGHT.set(sc);if(pf&&!FLIGHT.win)FLIGHT.win=performance.now()-9e3;
+app.innerHTML=`<div class="bar">${LOGO}<b>${fmt(sc)}</b></div><div class="win" data-fit="1"></div><p class="lead">${pf?'Perfect game. You left the planet.':sc>=5000?`You flew all the way around the world${sc>5000?' and kept going, to '+where(sc):''}.`:sc>0?`You flew ${Math.round(sc/50)}% of the way around the world, to ${where(sc)}.`:sc===0?'You ended up right back in Toronto.':`You flew backwards to ${where(sc)}.`}</p><h1 class="huge">${place(b)}</h1><p style="margin-top:12px">You beat ${b}% of the world.${G.picks.every(p=>p.ok)&&sc<2500?' Six for six, but you played it too safe.':''}</p>
+<div><div class="hist" role="img" aria-label="Spread of scores with yours marked">${bins.map((n,i)=>`<i class="${i===bi(sc)?'me':''}" style="height:${Math.max(i===bi(sc)?8:2,n/mx*100)}%"></i>`).join('')}</div><div class="ax"><span>-$6,000</span><span>$2,000</span><span>$10,000</span></div><p class="small">Your score is the red bar. The world is 10,000 simulated players for now.</p></div>
+<section>${G.demo?'<p class="small mid">This was a preview, so it didn\'t count.</p>':'<button class="big" id="sh">Copy result</button>'}<button class="alt" id="ag">Play again</button></section>
+${G.demo?'':`<section><h3>Your picks</h3><div class="path">${G.picks.slice(0,ROUNDS).map(p=>`<div class="tiles">${V.map((v,t)=>`<div class="cell ${t===p.t?(p.ok?'y':'n'):''}">${t===p.t?(p.ok?'+':'-')+'$'+v:''}</div>`).join('')}</div>`).join('')}<div class="cell ${G.picks[ROUNDS].ok?'y':'n'}">${FINAL}: ${G.picks[ROUNDS].ok?'+':'-'}${fmt(G.picks[ROUNDS].bet)}</div></div>
+${G.picks.map(p=>`<div class="rev"><span class="small">${label(p)}</span><br>${esc(item(p).c)}<strong>${esc(item(p).a[0])}</strong>${p.ok?'':`<span class="small">${said(p)}</span>`}</div>`).join('')}</section>`}`;
+$('#ag').onclick=()=>{FLIGHT.win=0;start()};if($('#sh'))$('#sh').onclick=async()=>{const t=`Globeardy: ${place(b)}\n${G.picks.slice(0,ROUNDS).map(p=>V.map((_,t)=>t===p.t?(p.ok?'🟩':'🟥'):'⬜').join('')).join('\n')}\n${G.picks[ROUNDS].ok?'🟩':'🟥'} One in 8 Billion, bet ${fmt(G.picks[ROUNDS].bet)}\n${fmt(sc)}, ${pf?'left the planet 🚀':'made it to '+where(sc)+' ✈️'}`;let m='Copied';try{await navigator.clipboard.writeText(t)}catch(e){m='Copy was blocked here'}const o=$('#toast');o.textContent=m;o.hidden=false;setTimeout(()=>o.hidden=true,2000)}}
+
+/* ---- money: coins and bills for wins, burning bills for losses. Swipe through it. ---- */
+const fx=$('#fx'),cx=fx.getContext('2d');let P=[],fire=null,fxOn=0,fl=0,ptr=null;const rr=(a,b)=>a+Math.random()*(b-a);
+function money(ok,t){if(calm)return;const W=innerWidth,H=innerHeight;const add=o=>P.push(o),bill=(x,y,o)=>add(Object.assign({k:'b',x,y,vx:rr(-40,40),vy:rr(60,160),r:rr(0,6.3),vr:rr(-2,2),f:rr(0,6.3),vf:rr(2,6),s:rr(.8,1.25),life:9},o)),coin=(x,y,o)=>add(Object.assign({k:'c',x,y,vx:rr(-30,30),vy:rr(-100,0),f:rr(0,6.3),vf:rr(5,12),s:rr(.8,1.15),b:0,life:4},o));
+if(P.length>260)P=[];
+if(ok){if(t===0){coin(W/2-14,-20,{vx:-18});coin(W/2+20,-90,{vx:14})}
+else if(t===1)for(let i=0;i<14;i++)coin(rr(W*.2,W*.8),rr(-260,-20));
+else if(t===2){for(let i=0;i<26;i++)coin(W/2,H*.45,{vx:rr(-260,260),vy:rr(-900,-420)});for(let i=0;i<8;i++)bill(rr(0,W),rr(-300,-20))}
+else if(t===3){for(let i=0;i<30;i++)coin(rr(0,W),rr(-500,-20));for(let i=0;i<32;i++)bill(rr(0,W),rr(-700,-20))}
+else{for(let i=0;i<115;i++)bill(rr(-20,W+20),rr(-1900,-20),{vy:rr(150,280)});for(let i=0;i<40;i++)coin(rr(0,W),rr(-1500,-20))}}
+else{const n=[1,3,8,16,30][t];for(let i=0;i<n;i++)bill(n<4?W/2+(i-(n-1)/2)*80:rr(20,W-20),n<4?H*.3:rr(-250,H*.45),{vy:rr(30,80),burn:-rr(.1,n<4?.3:.9),life:7,s:n<4?1.5:rr(.9,1.3)});if(t>1)fire={t:[0,0,1.3,1.9,2.8][t],rate:[0,0,40,80,150][t],h:[0,0,260,360,560][t]};if(t>2){app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),500)}}
+if(!fxOn){fxOn=1;fl=performance.now();requestAnimationFrame(fxf)}}
+addEventListener('pointermove',e=>{ptr={x:e.clientX,y:e.clientY,vx:e.movementX||0,vy:e.movementY||0,t:performance.now()}},{passive:true});addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY,vx:0,vy:-14,t:performance.now()}},{passive:true});
+function fxf(n){const dt=Math.min(.04,(n-fl)/1000);fl=n;const W=innerWidth,H=innerHeight,q=Math.min(2,devicePixelRatio||1);if(fx.width!==Math.round(W*q)||fx.height!==Math.round(H*q)){fx.width=Math.round(W*q);fx.height=Math.round(H*q)}cx.setTransform(q,0,0,q,0,0);cx.clearRect(0,0,W,H);
+const flame=(x,y,s,vy)=>P.push({k:'f',x,y,vx:rr(-20,20),vy,s,life:1,d:rr(.9,1.6)});
+if(fire){fire.t-=dt;for(let i=Math.floor(fire.rate*dt+Math.random());i>0;i--)flame(rr(0,W),H+10,rr(16,38),-rr(fire.h*.5,fire.h));if(fire.t<=0)fire=null}
+const hot=ptr&&n-ptr.t<120;
+for(const p of P){if(hot&&p.k!=='f'){const dx=p.x-ptr.x,dy=p.y-ptr.y,d=Math.hypot(dx,dy);if(d<90){const f=(1-d/90);p.vx+=(ptr.vx*9+dx*2)*f;p.vy+=(ptr.vy*9+dy*2)*f;if(p.k==='b')p.vr+=rr(-4,4)*f}}
+if(p.k==='c'){p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.f+=p.vf*dt;p.life-=dt;if(p.y>H-14&&p.vy>0){p.y=H-14;p.vy*=-.48;p.vx*=.8;p.vf*=.6;if(++p.b>4){p.vy=0;p.life=Math.min(p.life,.8)}}
+const w=13*p.s*Math.max(.18,Math.abs(Math.cos(p.f))),h=13*p.s;cx.globalAlpha=Math.min(1,Math.max(0,p.life*2));cx.fillStyle='#a86b00';cx.beginPath();cx.ellipse(p.x+2,p.y+1,w,h,0,0,7);cx.fill();cx.fillStyle='#ffd21f';cx.beginPath();cx.ellipse(p.x,p.y,w,h,0,0,7);cx.fill();cx.fillStyle='#f0a800';cx.beginPath();cx.ellipse(p.x,p.y,w*.62,h*.62,0,0,7);cx.fill();cx.globalAlpha=1}
+else if(p.k==='b'){p.vx*=1-1.4*dt;p.vy+=((p.burn!=null?70:210)-p.vy)*1.6*dt;p.x+=(p.vx+Math.sin(p.f)*46)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.vr*=1-.8*dt;p.f+=p.vf*dt*(p.burn!=null?.35:1);p.life-=dt;
+const w=62*p.s,h=28*p.s,sq=p.burn!=null?1:.35+.65*Math.abs(Math.cos(p.f));cx.save();cx.globalAlpha=Math.min(1,Math.max(0,p.life*2.5));cx.translate(p.x,p.y);cx.rotate(p.burn!=null?Math.sin(p.f)*.35:p.r);cx.scale(1,sq);
+if(p.burn!=null){p.burn+=dt*.62;const e=-w/2+w*Math.max(0,p.burn);if(p.burn>=1)p.life=0;if(p.burn>0){cx.beginPath();cx.moveTo(w/2,-h/2);cx.lineTo(w/2,h/2);for(let i=6;i>=0;i--)cx.lineTo(e+Math.sin(i*2.3+p.f)*4,-h/2+h*i/6);cx.closePath();cx.clip()}}
+cx.fillStyle='#2f9e5b';cx.fillRect(-w/2,-h/2,w,h);cx.strokeStyle='#d8f5c8';cx.lineWidth=2*p.s;cx.strokeRect(-w/2+4*p.s,-h/2+4*p.s,w-8*p.s,h-8*p.s);cx.fillStyle='#d8f5c8';cx.beginPath();cx.arc(0,0,7.5*p.s,0,7);cx.fill();cx.fillStyle='#1c6b3b';cx.font=`700 ${12*p.s}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('$',0,1);
+if(p.burn>0){const e=-w/2+w*p.burn;cx.fillStyle='#ff9440';cx.fillRect(e-5,-h/2,10,h);cx.fillStyle='rgba(20,10,5,.75)';cx.fillRect(e+5,-h/2,7,h)}cx.restore();
+if(p.burn>0&&p.burn<1&&Math.random()<dt*34){const a=Math.sin(p.f)*.35,e=-w/2+w*p.burn;flame(p.x+Math.cos(a)*e,p.y+Math.sin(a)*e+rr(-8,8),rr(8,15)*p.s,-rr(50,130))}}
+else{p.life-=dt*p.d;p.x+=(p.vx+Math.sin(p.life*9+p.s)*26)*dt;p.y+=p.vy*dt;const s=p.s*Math.max(0,Math.sin(Math.max(0,p.life)*2.6+.35));if(s>0){for(const[c,m]of[[p.life>.45?'#ff9440':'#d4184a',1],[p.life>.6?'#ffe14d':'#ff6a4d',.55]]){const z=s*m;cx.fillStyle=c;cx.beginPath();cx.moveTo(p.x,p.y-z*1.7);cx.quadraticCurveTo(p.x+z*1.1,p.y,p.x+z*.7,p.y+z*.6);cx.quadraticCurveTo(p.x,p.y+z*1.2,p.x-z*.7,p.y+z*.6);cx.quadraticCurveTo(p.x-z*1.1,p.y,p.x,p.y-z*1.7);cx.fill()}}}}
+P=P.filter(p=>p.life>0&&p.y<H+70);if(P.length||fire)requestAnimationFrame(fxf);else{fxOn=0;cx.clearRect(0,0,W,H)}}
 app.addEventListener('click',e=>{if(e.target.closest('[data-fix]')){G.typed=fix(G.typed).toUpperCase();save();show();return}const b=e.target.closest('[data-k]');if(b){key(b.dataset.k);if(e.detail)b.blur()}});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||document.activeElement?.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
 if(G?.phase==='clue'){if(e.key==='Enter'){e.preventDefault();key('enter')}else if(e.key==='Backspace')key('del');else if(e.key.length===1){if(e.key===' ')e.preventDefault();key(e.key)}}
 else if(G?.phase==='res'&&e.key==='Enter'&&!e.repeat){e.preventDefault();next()}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
 const boot=d=>{G=d?.G||(store.game&&store.game.phase!=='end'?store.game:null);render()};hot?.ready?hot.ready(boot):boot(hot?.data);
-}</script></body></html>
+}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---- the world: a low poly Earth, a plane that flies your score, a rocket for a perfect game ---- */
+if(window.THREE)(()=>{const T=THREE,S=window.FLIGHT,cv=document.getElementById('world');let R;try{R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,200),v3=(x,y,z)=>new T.Vector3(x,y,z),D2=Math.PI/180;
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+sc.add(new T.HemisphereLight(0xffffff,0x5a86b8,.72));const sun=new T.DirectionalLight(0xfff3d8,.75);sc.add(sun);
+const h=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+function ico(n){const t=(1+Math.sqrt(5))/2,V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]],F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],o=[];
+for(const f of F){const[a,b,c]=f.map(i=>V[i]),p=(i,j)=>{const k=n-i-j,v=[0,1,2].map(d=>(a[d]*k+b[d]*i+c[d]*j)/n),l=Math.hypot(...v);return v.map(x=>x/l)};
+for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){o.push([p(i,j),p(i+1,j),p(i,j+1)]);if(j<n-i-1)o.push([p(i+1,j),p(i+1,j+1),p(i,j+1)])}}return o}
+const LAND=Uint8Array.from(atob('AAP8//8HAID//w8AAP7/BwAA//8AAOD/BwAA+g8AAMAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAABACABwDQAOAfgH8A9J/xD0D9AX+H4Af+Gw8H/1WP8//DgP8HAf+Dn//B///8/////////////+j+////9//////v////////////gP///wfg//8PwP//B/D//4D0/weA/w8g/gch/wD4R4APuAf/cIeL5wQAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAIAABgAAQMQAAPxhAPAfBID/DQD/AYB/fPL/n/////////////8AAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgCAAQCwAAADAA+AB/CBD5//ARwAAAAIMAAAADA4AAAA+AcAAAB/AAAAuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAKIAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAACOABBAAAAAYAAAAAECAAAABgEAAAAEAAAACAZAAAgA8AgPFjABQBBmAAHCAANAA8CcATID+wH/gf//jz////B6r4//9//u/////95/////35//+fn////z////e////4///Pf/9fe/j/8/D/MPi/m/8//9//93/4/xoAAAA8AAAAAOABAAAA4AcAAAD4AQAAgD8AAAD+AQAA/wMA4P8AAP4HAPgPAPgHAP8A+AfwD+AH+IAHDwcAwP8fAAAA+v8AAACQ/gMAAAD/AAAA+AcAAOwBAAAcAAAAAAAAAAAAAAAAAAAABgCAAIADAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEABAAD+PwAA+P8AAPD/DwD4/wcA//8A+P8H8P8H+P8B/x/gP4Af4AAAAAAAAACA//9/AAD8//8AAPD/fwAAgPwPAAAABwAAAAAAAOAGAADgBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAPgfAP8D+H/1/////////w8AAAB0QAAAABwAAAAAECAAQAGACoD/BkXA/z8E4P9/jP//D/D/f5D//wP//4H/H/D/gf8Df4Af8IADAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPi+wwcA4P8PGgDg/49YAPz/NwTA//8BAID/BwAA/wcAwP8AAPgPAOAPAAABAAgAAAAAAAAAAABAAAAA//8A4P///wCA//8VAID/DwAA4L8AAAAfAAAADAAAAAwAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAMDgAgAo8fgD8//4P8P8PfMD//8Hg//9D+P//AP//B/j/H/D/P/j/D/9//////////////w=='),c=>c.charCodeAt(0)),faces=ico(22),isLand=i=>LAND[i>>3]>>(i&7)&1;
+const vk=v=>v.map(x=>Math.round(x*1e4)).join(),hits=new Map();faces.forEach((f,i)=>f.forEach(v=>{const k=vk(v),o=hits.get(k)||[0,0];o[0]+=isLand(i);o[1]++;hits.set(k,o)}));
+const pos=[],col=[],C=new T.Color();
+faces.forEach((f,i)=>{const m=[0,1,2].map(d=>(f[0][d]+f[1][d]+f[2][d])/3),la=Math.asin(m[1]/Math.hypot(...m))/D2,lo=Math.atan2(-m[2],m[0])/D2,r=h(i+1);
+f.forEach(v=>{const[a,b]=hits.get(vk(v)),q=h(v[0]*91+v[1]*37+v[2]*53),e=1+(a===b?.022+q*q*.045:a?.012:0);pos.push(v[0]*e,v[1]*e,v[2]*e)});
+let c;if(isLand(i))c=la>70||la<-62||(la>60&&lo>-56&&lo<-20)?(r>.5?'#ffffff':'#e8f6fb'):(la>14&&la<33&&lo>-17&&lo<62)||(la<-19&&la>-32&&lo>116&&lo<146)||(la>36&&la<46&&lo>75&&lo<110)?(r>.5?'#ffd874':'#f7c85e'):la>54?(r>.5?'#4fae7c':'#5cba88'):r>.66?'#86d65c':r>.33?'#74c94f':'#64ba48';
+else c=la>78?'#dff3fa':r>.6?'#1f7fd6':r>.25?'#2487df':'#1b76ca';C.set(c);for(let k=0;k<3;k++)col.push(C.r,C.g,C.b)});
+const eg=new T.BufferGeometry();eg.setAttribute('position',new T.Float32BufferAttribute(pos,3));eg.setAttribute('color',new T.Float32BufferAttribute(col,3));eg.computeVertexNormals();
+sc.add(new T.Mesh(eg,new T.MeshLambertMaterial({vertexColors:true})));
+const mat=(c,o)=>new T.MeshPhongMaterial(Object.assign({color:c,flatShading:true,shininess:8},o)),mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);return o};
+/* route: Toronto, Lisbon, Mumbai, Tokyo, Honolulu, home. One stop per $1,000. */
+const LA=[43.7,38.7,19,35.7,21.3],LO=[-79.4,-9.1,72.9,139.7,202.1],g5=(A,i,w)=>A[((i%5)+5)%5]+w*Math.floor(i/5);
+const at=u=>{const i=Math.floor(u),f=u-i,q=(A,w)=>{const a=g5(A,i-1,w),b=g5(A,i,w),c=g5(A,i+1,w),d=g5(A,i+2,w);return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))},la=q(LA,0)*D2,lo=q(LO,360)*D2;return v3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo))};
+const N=125,dots=new T.InstancedMesh(new T.IcosahedronGeometry(.011,0),new T.MeshBasicMaterial(),N),M=new T.Matrix4();
+for(let i=0;i<N;i++){const p=at(i/25).multiplyScalar(1.075);M.makeTranslation(p.x,p.y,p.z);dots.setMatrixAt(i,M);dots.setColorAt(i,C.set('#fff'))}sc.add(dots);
+let was=null;const paint=u=>{const n=Math.round(u*25);if(n===was)return;was=n;for(let i=0;i<N;i++)dots.setColorAt(i,C.set(n>=0?(i<=n-125?'#ff6a4d':i<=n&&n>0?'#ffd21f':'#ffffff'):(i>=N+n?'#ff3b2f':'#ffffff')));dots.instanceColor.needsUpdate=true};
+for(let i=0;i<5;i++){const g=new T.Group(),p=at(i);g.add(mesh(new T.CylinderGeometry(.006,.006,.12,5),mat('#08252e'),0,.06,0),mesh(new T.IcosahedronGeometry(.03,0),mat(i?'#ff9440':'#d4184a'),0,.13,0));g.position.copy(p);g.quaternion.setFromUnitVectors(v3(0,1,0),p);sc.add(g)}
+const clouds=new T.Group();for(let i=0;i<13;i++){const g=new T.Group(),la=(h(i+5)*110-55)*D2,lo=i/13*6.28;for(let k=0;k<4;k++){const s=.035+h(i*7+k)*.035,m=mesh(new T.IcosahedronGeometry(s,0),mat('#ffffff'),(k-1.5)*.05,h(i+k)*.012,h(k*3+i)*.04);m.scale.y=.6;g.add(m)}const p=v3(Math.cos(la)*Math.cos(lo),Math.sin(la),Math.cos(la)*Math.sin(lo));g.quaternion.setFromUnitVectors(v3(0,1,0),p);g.position.copy(p.multiplyScalar(1.13));clouds.add(g)}sc.add(clouds);
+/* plane, nose along +z */
+const plane=new T.Group(),W=mat('#ffffff'),Rd=mat('#d4184a'),Yl=mat('#ffbf38'),Ik=mat('#08252e');
+{const b=mesh(new T.CylinderGeometry(.17,.12,1.1,7),W);b.rotation.x=Math.PI/2;const n=mesh(new T.ConeGeometry(.17,.34,7),Rd,0,0,.72);n.rotation.x=Math.PI/2;const t=mesh(new T.ConeGeometry(.12,.4,7),W,0,.02,-.74);t.rotation.x=-Math.PI/2;
+const wing=s=>{const w=mesh(new T.BoxGeometry(.85,.05,.34),Rd,s*.52,-.03,.06);w.rotation.y=s*.32;return w},tl=s=>{const w=mesh(new T.BoxGeometry(.32,.04,.17),Yl,s*.2,.05,-.72);w.rotation.y=s*.3;return w},eng=s=>{const e=mesh(new T.CylinderGeometry(.07,.06,.26,6),Ik,s*.42,-.12,.12);e.rotation.x=Math.PI/2;return e};
+const fin=mesh(new T.BoxGeometry(.05,.34,.24),Rd,0,.22,-.74);fin.rotation.x=-.35;plane.add(b,n,t,wing(1),wing(-1),tl(1),tl(-1),eng(1),eng(-1),fin,mesh(new T.BoxGeometry(.2,.09,.16),Ik,0,.12,.44))}sc.add(plane);
+/* rocket, nose along +y */
+const rocket=new T.Group(),flame=new T.Group();
+{const f1=mesh(new T.ConeGeometry(.2,.8,6),new T.MeshBasicMaterial({color:'#ff6a4d'}),0,-.95,0),f2=mesh(new T.ConeGeometry(.11,.5,6),new T.MeshBasicMaterial({color:'#ffe14d'}),0,-.82,0);f1.rotation.x=f2.rotation.x=Math.PI;flame.add(f1,f2);
+rocket.add(mesh(new T.CylinderGeometry(.2,.24,1,8),W),mesh(new T.ConeGeometry(.2,.46,8),Rd,0,.73,0),mesh(new T.CylinderGeometry(.245,.245,.1,8),Yl,0,-.3,0),mesh(new T.IcosahedronGeometry(.1,1),mat('#2487df'),0,.2,.17),flame);for(let i=0;i<3;i++){const g=new T.Group(),f=mesh(new T.BoxGeometry(.32,.4,.05),Rd,.32,-.42,0);f.rotation.z=-.35;g.add(f);g.rotation.y=i*2.094+.5;rocket.add(g)}}rocket.visible=false;sc.add(rocket);
+const sp=[];for(let i=0;i<420;i++){const z=h(i)*2-1,a=h(i+900)*6.283,r=Math.sqrt(1-z*z);sp.push(r*Math.cos(a)*60,z*60,r*Math.sin(a)*60)}const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));const sm=new T.PointsMaterial({color:'#fff',size:2.4,sizeAttenuation:false,transparent:true,opacity:0});sc.add(new T.Points(sg,sm));
+/* smoke puffs behind the plane */
+const puffs=[];for(let i=0;i<26;i++){const m=mesh(new T.IcosahedronGeometry(.03,0),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0}));m.life=0;sc.add(m);puffs.push(m)}let pi=0,pt=0;
+let W0=0,H0=0,yaw=0,pit=0,drag=null,last=performance.now(),rg=null,cd=null,cu=null,face=1;
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,.sheet,.card'))drag=[e.clientX,e.clientY]});addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pit=Math.max(-1,Math.min(1,pit+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
+const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+const el=document.querySelector('.win');if(!el){cv.style.opacity=0;return}cv.style.opacity=1;
+if(W0!==innerWidth||H0!==innerHeight){W0=innerWidth;H0=innerHeight;R.setSize(W0,H0,false);cam.aspect=W0/H0}
+const u=S.at(performance.now())/1000,moving=S.busy(performance.now()),dir=S.to>=S.from?1:-1,wt=S.win?(performance.now()-S.win)/1000:-1;
+const idle=S.idle&&!calm?now/1000*.035:0,uu=u+idle,p=at(uu),q=at(uu+.01),t=q.sub(p).normalize(),n=v3().crossVectors(p,t).normalize();paint(S.idle?0:u);
+/* where on screen */
+const b=el.getBoundingClientRect(),pad=+el.dataset.pad||0,w=b.width,hh=Math.max(60,b.height-pad),go=wt>0?ss((wt-1.7)/2.6):0;
+let r=Math.min(w*.4,hh*(hh<w*.8&&!el.dataset.fit?.7:.4)),cx=b.left+w/2,cy=b.top+pad+Math.max(hh/2,r*1.2+8);if(go){const r2=Math.min(w*.3,hh*.24);cy+=(b.top+pad+hh-r2*1.15-cy)*go;r+=(r2-r)*go}
+const k=rg?1-Math.exp(-dt*6):1;rg=rg||[cx,cy,r];if(Math.abs(rg[1]-cy)>H0)rg=[cx,cy,r];rg[0]+=(cx-rg[0])*k;rg[1]+=(cy-rg[1])*k;rg[2]+=(r-rg[2])*k;
+if(!drag){const f=Math.exp(-dt*1.6);yaw*=f;pit*=f}
+const d=p.clone().addScaledVector(n,-.5).normalize().applyAxisAngle(n,yaw).addScaledVector(n,pit).normalize(),kk=cd?1-Math.exp(-dt*7):1;cd=cd||d.clone();cu=cu||n.clone();cd.lerp(d,kk).normalize();cu.lerp(n,kk).normalize();
+const tn=Math.tan(cam.fov*D2/2),ratio=rg[2]/(H0/2)*tn,dist=Math.sqrt(1+1/(ratio*ratio));cam.position.copy(cd).multiplyScalar(dist);cam.up.copy(cu);cam.lookAt(0,0,0);cam.setViewOffset(W0,H0,W0/2-rg[0],H0/2-rg[1],W0,H0);
+sun.position.copy(cd).addScaledVector(cu,1.1).addScaledVector(v3().crossVectors(cu,cd),-.9);
+if(!calm)clouds.rotation.y+=dt*.018;
+/* plane */
+const swap=wt>0?ss(wt/1.1):0,tf=moving&&dir<0?-1:1;face+=(tf-face)*(1-Math.exp(-dt*7));const alt=1.17+(calm?0:Math.sin(now/600)*.008)+(moving&&dir>0?.04*Math.sin(Math.PI*S.k(performance.now())):moving?-.05*Math.sin(Math.PI*S.k(performance.now())):0);
+const up=p.clone(),fw=t.clone().applyAxisAngle(up,(1-face)*Math.PI/2+swap*18),X=v3().crossVectors(up,fw).normalize();M.makeBasis(X,up,fw);plane.quaternion.setFromRotationMatrix(M);if(moving&&dir<0&&!calm)plane.rotateZ(Math.sin(now/90)*.35);
+const PS=.25;plane.position.copy(p).multiplyScalar(alt);plane.scale.setScalar(PS*(1-swap)+.0001);
+if(moving&&!calm&&(pt+=dt)>.045){pt=0;const m=puffs[pi++%26];m.position.copy(plane.position).addScaledVector(fw,-.2);m.life=1;m.material.color.set(dir<0?(Math.random()>.5?'#3b3b45':'#ff6a4d'):'#ffffff')}
+for(const m of puffs){m.life=Math.max(0,m.life-dt*1.1);m.material.opacity=m.life*.9;m.scale.setScalar(.6+(1-m.life)*1.3)}
+/* rocket */
+const sw=wt>0&&wt>.35;rocket.visible=sw;document.body.classList.toggle('space',wt>2.1);sm.opacity+=((wt>2.1?1:0)-sm.opacity)*(1-Math.exp(-dt*2));
+if(sw){const lift=wt>1.8?Math.min(1.45,.28*(wt-1.8)**2):0,o=n.clone().addScaledVector(p,.3).normalize(),bob=calm?0:Math.sin(now/500)*.03*go;rocket.position.copy(p).multiplyScalar(1.2).addScaledVector(o,lift+.08+bob+(wt>1.2&&wt<1.9?Math.sin(now/18)*.008:0));rocket.quaternion.setFromUnitVectors(v3(0,1,0),o);rocket.scale.setScalar(.36*ss((wt-.35)/.6)*(1+go*.5));flame.visible=wt>1.2;flame.scale.y=.8+Math.random()*.5}
+R.render(sc,cam)}
+requestAnimationFrame(frame)})();
+</script></body></html>
