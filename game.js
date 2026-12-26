@@ -170,7 +170,7 @@ const homeBtn='<button class="mute" data-home aria-label="Home"><svg viewBox="0 
 let checking=false,checked=0;
 async function freshSite(){if(checking||G||window.GLOBEARDY?.testMode||Date.now()-checked<3e4)return;checking=true;checked=Date.now();try{const had=+sessionStorage.getItem('globeardy.reload')||0;
 const get=(f,cache)=>fetch(f,{cache}).then(r=>r.ok?r.text():Promise.reject(r.status));
-const news=await Promise.all(['./','style.css','config.js','game.js','world.js'].map(async f=>{const old=await get(f,'force-cache');return old!==await get(f,'no-cache')}));
+const news=await Promise.all(['./',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e=>e.getAttribute('src')||e.getAttribute('href')).filter(u=>!/^http/.test(u))].map(async f=>{const old=await get(f,'force-cache');return old!==await get(f,'no-cache')}));
 if(news.some(Boolean)&&!G&&!$('#tp')&&Date.now()-had>6e4){sessionStorage.setItem('globeardy.reload',Date.now());location.reload()}}catch(e){}checking=false}
 /* past midnight: load the new day wherever the player is, as long as they aren't mid-game */
 const freshDay=()=>{if(DAY!==today()&&!G)loadDay().then(()=>{if(!G)render();loadWorld()}).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden){freshDay();freshSite()}});
