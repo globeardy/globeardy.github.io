@@ -4,8 +4,8 @@
    Everyone in the world gets the same five categories in the same order, and the same final question. They come from the day's
    file in questions/. At midnight it all starts over. If a day's file is missing, the date picks a board from backup.txt, so
    it's still the same for everyone. */
-let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[],BOARD=[],LAST='';/* Test mode: unlimited games on random boards, nothing saved to the world ranking. Open the site with #tester on the
-   end of the address and enter the password (only its SHA-256 is kept here), or use #test. */
+let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[],BOARD=[],LAST='';/* Test mode: unlimited games on random boards, nothing saved to the world ranking. Tap Tester password on
+   the home screen and enter it (only its SHA-256 is kept here), or use #test. */
 const TESTER='0a4346f806b28b3ce94905c3ac56fcd5ee2337d8613161696aba52eb0c3551cc',flag=v=>{try{if(v===undefined)return localStorage.getItem('globeardy.tester')===TESTER;v?localStorage.setItem('globeardy.tester',TESTER):localStorage.removeItem('globeardy.tester')}catch(e){}return false};
 const TEST=location.hash==='#test'||flag()||!!window.GLOBEARDY?.testMode;
 const PERDAY=TEST?1e9:1,today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -176,7 +176,6 @@ if(news.some(Boolean)&&!G&&!$('#tp')&&Date.now()-had>6e4){sessionStorage.setItem
 /* past midnight: load the new day wherever the player is, as long as they aren't mid-game */
 const freshDay=()=>{if(DAY!==today()&&!G)loadDay().then(()=>{if(!G)render();loadWorld()}).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden){freshDay();freshSite()}});
 function tester(){if(window.GLOBEARDY?.testMode)return;const d=document.createElement('div');d.className='tester';app.append(d);
-if(!TEST&&location.hash!=='#tester'){d.remove();return}
 if(TEST){d.innerHTML='<button class="alt">Leave test mode</button>';d.firstChild.onclick=()=>{flag(false);history.replaceState(null,'',location.pathname+location.search);location.reload()};return}
 d.innerHTML='<button class="alt">Tester password</button>';d.firstChild.onclick=()=>{d.innerHTML='<form><input id="tp" type="password" aria-label="Tester password" autocomplete="off" autocapitalize="none" placeholder="Password"><button class="big">Go</button></form><p class="small mid" role="status"></p>';$('#tp').focus();
 d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#tp').value.trim().toLowerCase()));if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===TESTER){flag(true);location.reload()}else d.querySelector('p').textContent='Wrong password'}}}

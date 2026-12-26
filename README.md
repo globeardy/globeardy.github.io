@@ -56,7 +56,7 @@ A streak counts days played in a row and is kept in the player's browser, along 
 
 ## Testing
 
-Open the site with `#tester` on the end of the address and enter the tester password: unlimited games on random boards, nothing saved. `#ending` plays the perfect ending.
+Tap Tester password at the bottom of the home screen and enter it: unlimited games on random boards, nothing saved. `#ending` plays the perfect ending.
 
 ## Setting up
 
