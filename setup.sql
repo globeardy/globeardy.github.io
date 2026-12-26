@@ -127,7 +127,7 @@ revoke all on public.plays, public.play_tally, public.play_asked from anon, auth
 -- Works out the score after each of the six questions, and refuses anything the game wouldn't allow.
 create or replace function public.play_totals(p_picks jsonb) returns int[]
 language plpgsql immutable set search_path = '' as $$
-declare total int := 0; totals int[] := '{}'; used int[] := '{}'; pick jsonb; tier int; bet int; good boolean;
+declare total int := 0; totals int[] := '{}'; used int[] := '{}'; cats int[] := '{}'; pick jsonb; tier int; cat int; bet int; good boolean;
 begin
   if p_picks is null or jsonb_typeof(p_picks) <> 'array' or jsonb_array_length(p_picks) <> 6 then
     raise exception 'bad game' using errcode = '22023';
@@ -143,6 +143,11 @@ begin
       tier := (pick ->> 't')::int;
       if tier = any(used) then raise exception 'amount used twice' using errcode = '22023'; end if;
       used := used || tier;
+      -- c is which of the day's five categories it was, for games where players choose the order
+      if coalesce(pick ->> 'c', (i)::text) !~ '^[0-4]$' then raise exception 'bad category' using errcode = '22023'; end if;
+      cat := coalesce(pick ->> 'c', (i)::text)::int;
+      if cat = any(cats) then raise exception 'category used twice' using errcode = '22023'; end if;
+      cats := cats || cat;
       if good then total := total + (tier + 1) * 200; end if;
     else
       if coalesce(pick ->> 'bet', '') !~ '^[0-9]{1,4}$' then raise exception 'bad bet' using errcode = '22023'; end if;
@@ -183,7 +188,7 @@ begin
     select p_day, i, totals[i], 1 from generate_series(1, 6) i
     on conflict (day, round, score) do update set n = t.n + 1;
   insert into public.play_asked as a (day, round, tier, n, ok)
-    select p_day, i, case when i < 6 then (p_picks -> (i - 1) ->> 't')::int else 0 end, 1, case when (p_picks -> (i - 1) ->> 'ok')::boolean then 1 else 0 end from generate_series(1, 6) i
+    select p_day, case when i < 6 then coalesce((p_picks -> (i - 1) ->> 'c')::int + 1, i) else 6 end, case when i < 6 then (p_picks -> (i - 1) ->> 't')::int else 0 end, 1, case when (p_picks -> (i - 1) ->> 'ok')::boolean then 1 else 0 end from generate_series(1, 6) i
     on conflict (day, round, tier) do update set n = a.n + 1, ok = a.ok + excluded.ok;
   return before;
 end $$;
