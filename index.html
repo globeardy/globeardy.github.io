@@ -18,6 +18,7 @@
 <button id="skip">Skip</button>
 <div id="boost" aria-live="polite"></div>
 <div id="toast" role="status" hidden></div>
+<script>/* a tap on Play before the questions arrive still counts */addEventListener('click',e=>{if(!window.booted&&e.target.closest('#go'))window.early=true})</script>
 <script src="config.js?v=2"></script>
 <script src="game.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
