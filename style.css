@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--bg:light-dark(#63d2ec,#07303c);--ink:light-dark(#08252e,#fff);--soft:light-dark(#a6e6f5,#174c5b);--mute:light-dark(#123f4c,#c3e6ee);--ok:#0f8250;--d:'Paytone One','Arial Black',sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* one look everywhere: dark blue, whatever the device is set to */
+:root{color-scheme:dark;--bg:#07303c;--ink:#fff;--soft:#174c5b;--mute:#c3e6ee;--ok:#0f8250;--d:'Paytone One','Arial Black',sans-serif}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Figtree,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background .2s;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}h1,h2,h3,.big,.tile,.bar b,#sec,.res b,.huge,#ans,.cell{font-family:var(--d);font-weight:400!important}
@@ -70,9 +70,9 @@ body.space{--bg:#060b1e;--ink:#fff;--soft:#26305c;--mute:#c5cdee;transition:back
 .cell.y{background:var(--ok);color:#fff}.cell.n{background:#d4184a;color:#fff}
 .end>section{margin-top:26px}.end h3{font-weight:900;font-size:21px}
 .rev{padding:11px 0;border-bottom:2px solid var(--soft)}.rev strong{font-weight:900;display:block}
-#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#08252e;color:#fff;border:2px solid #fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;white-space:nowrap}
+#toast{pointer-events:none;position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#08252e;color:#fff;border:2px solid #fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;white-space:nowrap}
 @media(max-height:620px){.row button{height:40px}#ans{height:46px}.board{gap:6px}.tile{height:40px}.q{min-height:64px}}
-.tile.gone{background:#ffffff14;color:#ffffff40;text-decoration:line-through;animation:none}
+.tile.gone{background:#ffffff0f;color:#8fb0bb;animation:none}.tile.gone.y{box-shadow:inset 0 0 0 2px #0f8250}.tile.gone.n{box-shadow:inset 0 0 0 2px #d4184a}
 .big.done{display:grid;place-items:center;opacity:.55}
 .track{display:flex;gap:4px;margin-bottom:6px}.track i{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--f),#7f9aa555 var(--f))}.track i:first-child{flex:.5}
 .shead+.track{margin-bottom:14px}.wag .track{margin:0}
@@ -99,5 +99,13 @@ body.boost{--bg:#13235c;transition:background .35s}body.boost #app{opacity:0;poi
 .sub{font-family:var(--d);font-size:clamp(17px,5vw,22px);line-height:1.2}.home .sub{margin-top:-2px}
 @media(min-width:1000px){.home .logo{margin:0 auto}.home .sub{margin-bottom:76px}}
 @media(max-height:500px) and (min-width:640px) and (max-width:999px){.home .win{min-height:150px}}
+/* a round: one category, five amounts */
+.round{padding-bottom:22px}.round .shead span{font-size:16px;font-weight:700}.round h2{font-size:clamp(34px,10.4vw,50px);line-height:1.05;margin:16px 0 20px;animation:pop .45s backwards cubic-bezier(.3,1.7,.6,1)}.round .tile{height:clamp(64px,12vh,104px);font-size:clamp(15px,4.4vw,22px)}
+.tot.them{color:var(--mute);margin-top:2px}.tot.them b{font-size:24px}.under{margin-top:12px}
+.end .huge{margin:4px 0 0}.rev{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:start}.rev .cell{height:34px;font-size:14px;margin-top:4px}
 /* the bet: what you walk away with, right or wrong */
 .odds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}.odds div{border-radius:14px;padding:10px 12px;text-align:center;color:#fff;font-weight:700;font-size:15px}.odds .y{background:#137a46}.odds .n{background:#c21846}.odds b{display:block;font-family:var(--d);font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+@media(max-height:660px) and (max-width:999px){.round{padding-bottom:14px}.round h2{margin:8px 0 12px}.round .tile{height:58px}.pop b{font-size:44px}}
+@media(max-height:500px) and (min-width:640px){.round{display:flex;flex-direction:column;justify-content:center}.round .tile{height:64px}}
+@media(min-width:1000px){.round{padding:22px 24px 26px}.round h2{margin:26px 0 30px}}
+@media(max-height:380px) and (min-width:640px){.row button{height:33px}#ans{height:34px}.mini,#sug{min-height:26px}.sheet.ask h2{font-size:18px}}

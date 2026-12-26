@@ -1,54 +1,63 @@
 'use strict';
 {
-/* ---- today's questions ----
-   Each day has its own file in questions/ with 50 new categories: two games of 25 that share nothing. At midnight it all
-   starts over: questions, games, best score and world ranking. backup.txt is only for a day whose file is missing or short.
-   Add #test to the address to play as many games as you want without saving scores. */
-let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[];/* Test mode: unlimited games, nothing saved to the world ranking. Turned on with the tester password on the home screen
-   (only its SHA-256 is kept here) or with #test on the address. */
+/* ---- today's board ----
+   Everyone in the world gets the same five categories in the same order, and the same final question. They come from the day's
+   file in questions/. At midnight it all starts over. If a day's file is missing, the date picks a board from backup.txt, so
+   it's still the same for everyone. */
+let ALL=[],CATS={},FINALS={},DAY='',EXTRA=[],BOARD=[],LAST='';/* Test mode: unlimited games on random boards, nothing saved to the world ranking. Open the site with #tester on the
+   end of the address and enter the password (only its SHA-256 is kept here), or use #test. */
 const TESTER='0a4346f806b28b3ce94905c3ac56fcd5ee2337d8613161696aba52eb0c3551cc',flag=v=>{try{if(v===undefined)return localStorage.getItem('globeardy.tester')===TESTER;v?localStorage.setItem('globeardy.tester',TESTER):localStorage.removeItem('globeardy.tester')}catch(e){}return false};
 const TEST=location.hash==='#test'||flag()||!!window.GLOBEARDY?.testMode;
-const PERDAY=TEST?1e9:2,today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const PERDAY=TEST?1e9:1,today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const readDay=t=>{const[a,b='',c='']=t.replace(/\r/g,'').split(/^===.*===$/m).map(x=>x.trim()),q=l=>{const[c,...a]=l.split('|').map(x=>x.trim());return{c,a}};
 return{cats:a.split(/\n\s*\n/).map(x=>{const[n,...l]=x.trim().split('\n');return{n,q:l.map(q)}}),finals:b.split('\n').filter(Boolean).map(l=>{const[n,...r]=l.split('|');return Object.assign({n},q(r.join('|')))}),guesses:c.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)}};
-const getDay=async n=>{const r=await fetch(`questions/${n}.txt`,{cache:'no-cache'});if(!r.ok)throw new Error('no file for '+n);const d=readDay(await r.text());if(d.cats.length<25||d.finals.length<2||d.cats.some(c=>c.q.length!==5||c.q.some(q=>!q.a[0]))||d.finals.some(q=>!q.a[0]))throw new Error('bad file '+n);return d};
+const getDay=async n=>{const r=await fetch(`questions/${n}.txt`,{cache:'no-cache'});if(!r.ok)throw new Error('no file for '+n);const d=readDay(await r.text());if(d.cats.length<5||!d.finals.length||d.cats.some(c=>c.q.length!==5||c.q.some(q=>!q.a[0]))||d.finals.some(q=>!q.a[0]))throw new Error('bad file '+n);return d};
 async function loadDay(){const n=today(),names=[n,'backup'],files=await Promise.all(names.map(x=>getDay(x).catch(()=>null)));if(!files[0]&&!files[1])throw new Error('no questions');if(G&&G.phase!=='end')return;/* never swap questions under a live game */
 ALL=[];CATS={};FINALS={};EXTRA=[];files.forEach((f,k)=>{if(!f)return;const id=names[k];EXTRA.push(...f.guesses);f.cats.forEach((c,i)=>{c.id=id+':'+i;CATS[c.id]=c;ALL.push(c)});f.finals.forEach((q,i)=>FINALS[id+':'+i]=q)});
-if(DAY!==n)WORLD=null;DAY=n;DICT=null;if(store.day!==n){store.day=n;store.dealt=[];store.played=0;store.best=null;store.game=null;keep()}}
+if(DAY!==n)WORLD=YDAY=null;DAY=n;DICT=null;setBoard();if(store.day!==n){store.day=n;store.played=0;store.game=null;keep()}}
+const seeded=t=>{let s=0;for(const c of t)s=Math.imul(s^c.charCodeAt(0),16777619)+7|0;return()=>{s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const mix=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setBoard(){const mine=ALL.filter(c=>c.id.startsWith(DAY)),f=Object.keys(FINALS),own=f.filter(x=>x.startsWith(DAY)),r=seeded(DAY),spare=f.filter(x=>x.startsWith('backup'));
+BOARD=(mine.length>=5?mine:mix(ALL.filter(c=>c.id.startsWith('backup')),r)).slice(0,5).map(c=>c.id);LAST=own[0]||spare[Math.floor(r()*spare.length)]}
+/* test mode only: a random board that isn't today's */
+const randomBoard=()=>{const p=mix(ALL.filter(c=>!BOARD.includes(c.id)),Math.random).slice(0,5).map(c=>c.id),f=Object.keys(FINALS).filter(x=>x!==LAST);return[p,f[Math.floor(Math.random()*f.length)]]};
 const untilNew=()=>{const n=new Date(),m=Math.max(1,Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
 const LOGO=document.querySelector('.logo').outerHTML;
-const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v2'+(TEST?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
+const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v3'+(TEST?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-CA');
-let store={games:0,best:null,day:'',dealt:[],asked:[],hist:[],played:0,game:null,pend:[],me:null};
-try{store=Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let store={day:'',played:0,game:null,hist:[],days:[],pend:[],me:null};
+try{const had=localStorage.getItem(KEY);if(had)store=Object.assign(store,JSON.parse(had));else if(!TEST){/* first visit since the new rules: keep the streak and who you are */const o=JSON.parse(localStorage.getItem('globeardy.v2')||'{}');store.me=o.me||null;store.days=[...new Set((o.hist||[]).map(x=>x.d))]}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},save=()=>{store.game=G;keep()};
 
 /* Stand-in crowd: 10,000 simulated players, used until enough real games exist or if the database is unreachable. */
-const FIELD=(()=>{let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},n=()=>r()+r()+r()+r()+r()+r()-3;
-const ease=[2.3,1.45,.7,.05,-.55],out=Array.from({length:TOTAL},()=>[]);
-for(let i=0;i<1e4;i++){const skill=n()*1.1,nerve=r()*4;let t=0;for(let k=0;k<ROUNDS;k++){const v=Math.max(0,Math.min(4,Math.round(nerve+n()*1.3)));t+=r()<1/(1+Math.exp(-(ease[v]+skill+n()*.7)))?V[v]+(v===4?200:0):0;out[k].push(t)}
+const FIELD=(()=>{let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},n=()=>r()+r()+r()+r()+r()+r()-3,sg=x=>1/(1+Math.exp(-x));
+const ease=[2.3,1.4,.6,-.1,-.9],out=Array.from({length:TOTAL},()=>[]);
+for(let i=0;i<1e4;i++){const skill=n()*1.1;let left=[0,1,2,3,4],t=0;for(let k=0;k<ROUNDS;k++){const know=n()*1.2,want=2+know*1.5+n()*.8;let v=left[0];for(const x of left)if(Math.abs(x-want)<Math.abs(v-want))v=x;left=left.filter(x=>x!==v);if(r()<sg(ease[v]+skill+know))t+=V[v];out[k].push(t)}
 if(!t){out[ROUNDS].push(0);continue}
-const m=Math.min(1000,t),bet=Math.round(m*[0,.25,.5,.5,.75,1,1][Math.floor(r()*7)]/100)*100;out[ROUNDS].push(t+(r()<1/(1+Math.exp(-(skill-.9)))?bet:-bet))}
+const m=Math.min(1000,t),f=n()*1.2,bet=Math.round(m*Math.max(0,Math.min(1,.5+f*.4+n()*.25))/100)*100;out[ROUNDS].push(t+(r()<sg(skill+f-.5)?bet:-bet))}
 return out.map(a=>a.sort((x,y)=>x-y))})();
 const tally=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m]},SIM=FIELD.map(tally);
 /* Real scores. setup.sql creates the two database functions this calls. */
 const CFG=Object.assign({url:'',key:'',site:'',showEndingButton:false},window.GLOBEARDY),online=!!(CFG.url&&CFG.key);if(!CFG.site&&online)CFG.site=location.origin+location.pathname.replace(/index\.html$/,'');
-let WORLD=null;/* The live site only ever ranks against real games. The simulated crowd is for copies with no database in config.js. */
+let WORLD=null,YDAY=null;/* The live site only ever ranks against real games. The simulated crowd is for copies with no database in config.js. */
 const crowd=round=>online?(WORLD?WORLD.rounds[round-1]:[]):SIM[round-1],played=()=>online?(WORLD?WORLD.games:0):1e4;
-const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),many=(n,w)=>`${n.toLocaleString('en-CA')} ${w}${n===1?'':'s'}`;
-/* Your place as a percentage of everyone who played, you included: 1st of 10 is Top 10%, last of 10 is Bottom 10%. */
-const pct=(above,below,all)=>{const t=(above+1)/all*100;return t<=50?`Top ${Math.max(1,Math.round(t))}%`:`Bottom ${Math.max(1,Math.min(50,Math.round((below+1)/all*100)))}%`};
-const standing=(sc,round)=>{let n=0,up=0,lo=0;for(const[x,c]of crowd(round)){n+=c;if(x>sc)up+=c;else if(x<sc)lo+=c;else{up+=c/2;lo+=c/2}}return n?pct(up,lo,n+1):''};
-/* results saved before this were a place, like 3rd of 14 */
-const asPct=t=>{const m=/^(\d+)\D+ of (\d+)$/.exec(t||'');return m?pct(m[1]-1,m[2]-m[1],+m[2]):t};
+/* Your place as a percentage of everyone who played, you included: 1st of 10 is Top 10%. Only shown when it's the top half. */
+const standing=(sc,round)=>{let n=0,up=0;for(const[x,c]of crowd(round)){n+=c;if(x>sc)up+=c;else if(x===sc)up+=c/2}const t=(up+1)/(n+1)*100;return n&&t<=50?`Top ${Math.max(1,Math.round(t))}%`:''};
+/* The world you race: the middle score after each question. Until FEW people have played today it's yesterday's, and if
+   yesterday was quiet too, you fly alone. It's fixed when your game starts so the target doesn't move. */
+const FEW=5,middle=l=>{let n=0;for(const x of l)n+=x[1];let k=0;for(const[x,c]of[...l].sort((a,b)=>a[0]-b[0])){k+=c;if(k>=n/2)return x}return 0};
+const rival=()=>{const w=online?(WORLD?.games>=FEW?WORLD:YDAY?.games>=FEW?YDAY:null):{rounds:SIM};return w?w.rounds.map(middle):null};
+/* how much of the world got a question right, once enough people have tried it */
+const share=(round,t)=>{if(!online)return'';const a=WORLD?.asked?.find(x=>x[0]===round&&x[1]===t);return a&&a[2]>=10?Math.round(a[3]/a[2]*100)+'% of the world got this right':''};
 const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok){const e=new Error('status '+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
-const okStats=w=>w&&Number.isFinite(w.games)&&Array.isArray(w.rounds)&&w.rounds.length===TOTAL&&w.rounds.every(r=>Array.isArray(r)&&r.every(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])));
+const okStats=w=>w&&Number.isFinite(w.games)&&Array.isArray(w.asked)&&Array.isArray(w.rounds)&&w.rounds.length===TOTAL&&w.rounds.every(r=>Array.isArray(r)&&r.every(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])));
+const dayBefore=(d,n=1)=>new Date(Date.parse(d+'T12:00Z')-n*864e5).toISOString().slice(0,10);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-async function loadWorld(){if(!online)return;try{const w=await rpc('daily_stats',{p_day:DAY});if(okStats(w)){WORLD=w;if(!G&&!$('#tp'))render()}}catch(e){}}
+async function loadWorld(){if(!online)return;try{const d=DAY,w=await rpc('play_stats',{p_day:d});if(!okStats(w)||d!==DAY)return;WORLD=w;if(w.games<FEW&&!YDAY){const y=await rpc('play_stats',{p_day:dayBefore(d)});if(okStats(y)&&d===DAY)YDAY=y}
+if(G&&!G.picks.length&&!G.world){G.world=rival();if(G.world)FLIGHT.rf=FLIGHT.rt=0;save()}if(!$('#tp')&&!G)render()}catch(e){}}
 /* Finished games wait in store.pend until the database has them, so a dropped connection doesn't lose a score. */
-let sending=null;function sendGames(){if(!online||!store.pend.length)return Promise.resolve();return sending||(sending=(async()=>{while(store.pend.length){const g=store.pend[0];try{const w=await rpc('submit_daily',{p_game:g.id,p_player:store.me,p_day:g.day||DAY,p_picks:g.picks});if(okStats(w)&&(g.day||DAY)===DAY)WORLD=w}catch(e){if(e.status!==400&&e.status!==422)break}store.pend.shift();keep()}})().finally(()=>sending=null))}
+let sending=null;function sendGames(){if(!online||!store.pend.length)return Promise.resolve();return sending||(sending=(async()=>{while(store.pend.length){const g=store.pend[0];try{const w=await rpc('submit_play',{p_game:g.id,p_player:store.me,p_day:g.day||DAY,p_picks:g.picks});if(okStats(w)&&(g.day||DAY)===DAY)WORLD=w}catch(e){if(e.status!==400&&e.status!==422)break}store.pend.shift();keep()}})().finally(()=>sending=null))}
 const beat=(sc,round)=>{let lo=0,eq=0,n=0;for(const[x,c]of crowd(round)){n+=c;if(x<sc)lo+=c;else if(x===sc)eq+=c}return n?Math.max(1,Math.min(99,Math.round((lo+eq/2)/n*100))):50};
-const place=p=>p>=50?'Top '+(100-p)+'%':'Bottom '+p+'%';
 
 /* Autocorrect. DICT is every answer in the game plus everyday words, so a real wrong answer stays wrong
    and a suggestion isn't a giveaway. Returns the corrected text, or the text unchanged. */
@@ -67,26 +76,19 @@ if(win(best))return win(best);
 if(L>=5){const h=sound(g);best=[];bs=L/2+.1;for(const[k,v]of d){if(k.length<4||sound(k)!==h)continue;const s=osa(g,k);if(s<bs){bs=s;best=[v]}else if(s===bs&&!best.includes(v))best.push(v)}if(win(best))return win(best)}
 return raw}
 
-/* G: deal[round][5 category ids], picks[{c,t,g,ok}], phase board|clue|res|end */
+/* G: cats[5 category ids], picks[{c,t,g,ok}], world[score after each question], phase board|wager|clue|res|end */
 let G=null,tick=0;
-/* A right $1,000 answer pays BONUS extra: the tailwind. setup.sql adds the same amount. */
-const BONUS=200,worth=p=>p.f!=null?p.bet:V[p.t],gain=p=>worth(p)+(p.f==null&&p.t===4?BONUS:0),
+const worth=p=>p.f!=null?p.bet:V[p.t],
 /* a wrong answer pays nothing and costs nothing. Only the bet on the last question can be lost. */
-paid=p=>p.ok==null?0:p.ok?gain(p):p.f!=null?-worth(p):0,score=()=>G.picks.reduce((s,p)=>s+paid(p),0),item=p=>p.f!=null?FINALS[p.f]:CATS[p.c].q[p.t];
+paid=p=>p.ok==null?0:p.ok?worth(p):p.f!=null?-worth(p):0,score=()=>G.picks.reduce((s,p)=>s+paid(p),0),item=p=>p.f!=null?FINALS[p.f]:CATS[p.c].q[p.t];
 const NUMS='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '),digits=s=>{const i=NUMS.indexOf(s);return i<0?s:String(i)};
 const norm=s=>digits(s.toLowerCase().normalize('NFD').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/^(what|who|where) (is|are|was|were) /,'').replace(/^(the|a|an) /,'').replace(/ +/g,' ').trim());
 /* one or many counts the same: bugle for Bugles, strawberries for Strawberry */
 const single=s=>s.split(' ').map(w=>w.length<4||/(ss|us|is)$/.test(w)?w:w.replace(/ies$/,'y').replace(/(ch|sh|x|ss|o)es$/,'$1').replace(/s$/,'')).join('');
 const right=(g,as)=>{g=norm(g);return !!g&&as.some(a=>{a=norm(a);return g.replace(/ /g,'')===a.replace(/ /g,'')||single(g)===single(a)})};
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function deal(){const had=c=>store.asked.filter(a=>a.startsWith(c.id+'-')).length,fresh=shuffle(ALL.filter(c=>c.id.startsWith(DAY)&&!store.dealt.includes(c.id))),pick=[],names=new Set();
-const take=l=>{for(const c of l)if(pick.length<25&&!names.has(c.n)){pick.push(c.id);names.add(c.n)}};
-take(fresh);if(pick.length<25){const old=shuffle(ALL.filter(c=>!c.id.startsWith(DAY))).sort((a,b)=>had(a)-had(b));take(old.filter(c=>!store.dealt.includes(c.id)));take(old);take(shuffle([...ALL]))}
-shuffle(pick);store.dealt.push(...pick);return Array.from({length:ROUNDS},(_,r)=>pick.slice(r*5,r*5+5))}
-const pickFinal=()=>{const k=Object.keys(FINALS),un=k.filter(x=>!store.asked.includes(x)),now=un.filter(x=>x.startsWith(DAY)),l=now.length?now:un.length?un:k;return l[Math.floor(Math.random()*l.length)]};
 let starting=false;
-async function start(){if(starting)return;SND.play('btn');starting=true;if(DAY!==today())try{await loadDay()}catch(e){}starting=false;if(store.played>=PERDAY){G=null;render();return}
-G={day:DAY,deal:deal(),picks:[],phase:'board',final:pickFinal()};store.played++;loadWorld();save();render();SND.play('deal')}
+async function start(){if(starting)return;SND.play('btn');starting=true;if(DAY!==today())try{await loadDay()}catch(e){}starting=false;if(store.played>=PERDAY||!BOARD.length){G=null;render();return}
+const[cats,final]=TEST?randomBoard():[BOARD,LAST];G={day:DAY,cats,picks:[],phase:'board',final,world:rival()};store.played++;loadWorld();save();render();SND.play('deal')}
 /* ---- sound: everything is synthesized here, no audio files ---- */
 const SND=(()=>{let A=null,out=null,nb=null,cp=null,verb=null,ir=null,on=true;try{on=localStorage.getItem('globeardy.mute')!=='1'}catch(e){}
 const setup=c=>{A=c;cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;const lg=c.createGain(),ws=c.createWaveShaper(),cv=new Float32Array(2049);lg.gain.value=1/3;for(let i=0;i<2049;i++)cv[i]=Math.tanh((i/1024-1)*3)*.95;ws.curve=cv;cp.connect(lg);lg.connect(ws);ws.connect(c.destination);ir=c.createBuffer(2,c.sampleRate*3.2,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6)}bus();nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
@@ -105,7 +107,6 @@ deal(){for(let i=0;i<9;i++)hiss(i*.028,.05,{f:900+i*170,v:.12,q:2})},
 pick(t){const f=[294,370,440,554,659][t];tone(f,0,.13,{type:'triangle',v:.26});tone(f*1.5,.07,.24,{type:'triangle',v:.2});if(t===4)tone(82,0,.6,{to:55,v:.35})},
 tick(n){tone(n<=3?1240:930,0,.06,{type:'square',v:n<=3?.13:.08});if(n<=3)tone(1240,.13,.05,{type:'square',v:.08})},
 soft(){hiss(0,.03,{f:1700,v:.35,q:3})},
-beat(){tone(62,0,.16,{to:44,v:.5});tone(56,.2,.2,{to:40,v:.35})},
 buzz(){tone(155,0,.55,{type:'sawtooth',v:.16});tone(147,0,.55,{type:'square',v:.1})},
 win(t){if(t===0){coin(.1,.11,.8);coin(.75,.08,.72);tone(392,1.15,.28,{type:'triangle',v:.1,to:370});return}
 till(0);const n=[0,7,16,24,44][t],s=[0,.9,1.3,1.8,3.2][t];for(let i=0;i<n;i++)coin(.15+rnd(0,s),rnd(.03,.09),rnd(.85,1.25));
@@ -128,7 +129,6 @@ const H=L+14;tone(98,H,3,{to:24,v:.95,rv:1});tone(55,H,1.4,{type:'square',to:28,
 pad([131,196,262,330,392,523],H+.05,5.2,.1,.05);[1047,1319,1568,2093,2637,3136].forEach((f,i)=>{tone(f,H+.1+i*.07,3.2,{v:.09,rv:1});tone(f*2.76,H+.1+i*.07,1.2,{v:.02,rv:1})});
 [[523,0],[523,.32],[523,.48],[784,.64],[1047,1.12],[988,1.6],[1047,1.76],[1319,2.08]].forEach(([f,t],i)=>{const d=i===7?2.6:.34;tone(f,H+.7+t,d,{type:'sawtooth',v:.09,a:.02,rv:1});tone(f/2,H+.7+t,d,{type:'triangle',v:.13,a:.02,rv:1})});for(let i=0;i<34;i++)coin(H+1.4+rnd(0,3.4),rnd(.03,.07),rnd(.8,1.3))},
 end(b){const up=b>=50,n=b>=95?6:b>=75?5:b>=50?4:3,m=up?[392,523,659,784,1047,1319]:[392,349,294];for(let i=0;i<n;i++)tone(m[i],i*.11,i===n-1?.9:.2,{type:'triangle',v:.2});if(b>=75)chord([523,659,784],n*.11,1.2,.09);if(b>=95)for(let i=0;i<10;i++)coin(.8+i*.09,.05,rnd(.9,1.3))},
-crash(){tone(110,0,1.1,{to:26,v:.7});tone(70,0,.5,{type:'square',to:30,v:.25});hiss(0,1.6,{type:'lowpass',f:1400,to:90,v:.8,a:.004});hiss(0,.12,{type:'highpass',f:2500,v:.35,a:.002});for(let i=0;i<12;i++){const a=.2+Math.random()*1.1;hiss(a,.06,{f:rnd(500,2600),q:4,v:.22});if(i%3===0)tone(rnd(500,1300),a,.18,{type:'triangle',v:.07})}hiss(.6,2.2,{type:'lowpass',f:380,to:160,v:.12,a:.3})},
 boost(d,m){d/=1000;const L=.35,a=m?d*.62:d,b=L+d*.74;tone(90,0,.35,{to:40,v:.5});hiss(0,.4,{f:500,to:3000,v:.3,a:.3});tone(784,.02,.12,{type:'triangle',v:.2});tone(1175,.1,.3,{type:'triangle',v:.2,rv:1});
 hiss(L,a,{f:350,to:4200,v:.34,a:a*.7});tone(70,L,a,{to:300,type:'sawtooth',v:.13,a:a*.5});tone(140,L,a,{to:620,type:'triangle',v:.1,a:a*.6});const sc=[523,587,659,784,880,1047];for(let i=0;i<6;i++)tone(sc[i],L+a*(.3+i*.115),.16,{type:'triangle',v:.13,rv:1});
 if(m){tone(1047,b-.32,.2,{type:'square',v:.07});tone(1397,b-.2,.3,{type:'square',v:.08,rv:1});tone(110,b,.7,{to:38,v:.6});hiss(b,d*.26,{f:900,to:7000,v:.45,a:.05});[1175,1319,1568,1760,2093].forEach((f,i)=>tone(f,b+i*.07,.22,{type:'triangle',v:.13,rv:1}))}
@@ -140,28 +140,29 @@ const unlock=()=>{if(!on)return;const C=window.AudioContext||window.webkitAudioC
 for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,unlock,true);document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():on&&A.resume()});
 return{play,setup,K,hush(){if(A&&out){const o=out;o.gain.setTargetAtTime(0,A.currentTime,.08);setTimeout(()=>o.disconnect(),700);bus()}},isOn:()=>on,toggle(){on=!on;try{localStorage.setItem('globeardy.mute',on?'0':'1')}catch(e){}if(on){unlock();play('toggle')}else if(A)A.suspend();document.querySelectorAll('[data-mute]').forEach(b=>b.outerHTML=muteBtn())}}})();
 const muteBtn=()=>`<button class="mute" data-mute aria-label="${SND.isOn()?'Turn sound off':'Turn sound on'}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${SND.isOn()?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg></button>`;
-/* The plane follows the score: $1,000 is a fifth of the way around, so a perfect $5,000 is one full lap. */
-const FLIGHT=window.FLIGHT={from:0,to:0,t0:0,dur:1,win:0,idle:0,big:false,mid:0,ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},x(n){return Math.max(0,Math.min(1,(n-this.t0)/this.dur))},
-/* a tailwind flight goes most of the way, hangs for a beat, then gets pushed the rest */
-k(n){const x=this.x(n),m=this.mid;return!m?this.ease(x):x<.62?m*this.ease(x/.62):x<.74?m:m+(1-m)*this.ease((x-.74)/.26)},boost(n){const x=this.x(n);return this.big&&this.t0&&x<1?Math.min(1,(n-this.t0+350)/450):0},at(n){return this.from+(this.to-this.from)*this.k(n)},busy(n){return n>=this.t0&&n<this.t0+this.dur},
-crash:false,set(v,c){this.from=this.to=v;this.t0=0;this.dur=1;this.crash=!!c;this.big=false;this.mid=0},fly(a,b,c,big,mid){this.big=!!big;this.mid=big&&mid||0;this.from=a;this.to=b;this.crash=!!c;this.t0=performance.now()+350;this.dur=calm?1:big?(mid?4000:2900):Math.min(5200,(c?1900:900)+Math.abs(b-a)*1.7)}};
+/* The plane follows the score. Positions run from 0 at the South Pole to 5000 at the North Pole: see route(). rf and rt are the
+   same for the world's plane, or null when there isn't one. */
+const FLIGHT=window.FLIGHT={rf:null,rt:null,from:0,to:0,t0:0,dur:1,win:0,idle:0,big:false,mid:0,ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},x(n){return Math.max(0,Math.min(1,(n-this.t0)/this.dur))},
+k(n){return this.ease(this.x(n))},boost(n){const x=this.x(n);return this.big&&this.t0&&x<1?Math.min(1,(n-this.t0+350)/450):0},at(n){return this.from+(this.to-this.from)*this.k(n)},rival(n){return this.rt==null?null:this.rf+(this.rt-this.rf)*(this.t0?this.ease(this.x(n)):1)},busy(n){return n>=this.t0&&n<this.t0+this.dur},
+crash:false,set(v,c){this.from=this.to=v;this.t0=0;this.dur=1;this.crash=!!c;this.big=false;this.mid=0},fly(a,b,c,big,mid){this.big=!!big;this.mid=big&&mid||0;this.from=a;this.to=b;this.crash=!!c;this.t0=performance.now()+350;this.dur=calm?1:big?(mid?4000:3300):Math.min(5200,(c?1900:900)+Math.abs(b-a)*1.7)}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* The trip: South Pole to North Pole, one stop per $200. The big stops are the achievements. Only a perfect game goes further.
+/* The trip: South Pole to North Pole. The big stops are the badges, five stops apart. All five rounds right is $3,000, the North
+   Pole. Going past it takes a perfect game: five right, then everything on the final question.
    Moving a stop means changing its spot on the globe too: see ROUTE in world.js. */
 const STOPS=['the South Pole','Argentina','Chile','Buenos Aires','Uruguay','Rio de Janeiro','Recife','the Atlantic','Ghana','the Sahara','the Pyramids','Petra','Dubai','Mumbai','the Taj Mahal','Mount Everest','Thailand','Vietnam','Hong Kong','the Great Wall','Tokyo','Hokkaido','Kamchatka','Alaska','the Arctic Ocean','the North Pole'];
-const TIERS=window.TIERS=[{at:200,r:'Common',n:'Argentina',c:'#7f9aa5',e:'⬜'},{at:1000,r:'Uncommon',n:'Rio de Janeiro',c:'#1f9d5c',e:'🟩'},{at:2000,r:'Rare',n:'The Pyramids',c:'#1f7ae0',e:'🟦'},{at:3000,r:'Epic',n:'Mount Everest',c:'#8a3ffc',e:'🟪'},{at:4000,r:'Legendary',n:'Tokyo',c:'#e67700',e:'🟧'},{at:5000,r:'Mythic',n:'The North Pole',c:'#d4184a',e:'🟥'}];
-const SPACE={r:'Perfect game',n:'The galaxy',c:'#ffb31a',e:'🚀'},tierOf=s=>TIERS.filter(t=>s>=t.at).pop(),nextTier=s=>TIERS.find(t=>s<t.at);
-const where=s=>STOPS[Math.max(0,Math.min(25,Math.round(s/200)))];
+const TIERS=window.TIERS=[{at:200,r:'Common',n:'Argentina',c:'#7f9aa5'},{at:800,r:'Uncommon',n:'Rio de Janeiro',c:'#1f9d5c'},{at:1400,r:'Rare',n:'The Pyramids',c:'#1f7ae0'},{at:2000,r:'Epic',n:'Mount Everest',c:'#8a3ffc'},{at:2600,r:'Legendary',n:'Tokyo',c:'#e67700'},{at:3000,r:'Mythic',n:'The North Pole',c:'#d4184a'}].map((t,i)=>Object.assign(t,{u:i||.2}));/* u: how far along the route, 0 to 5 */
+const SPACE={r:'Perfect game',n:'The galaxy',c:'#ffb31a'},tierOf=s=>TIERS.filter(t=>s>=t.at).pop(),nextTier=s=>TIERS.find(t=>s<t.at);
+/* score to place on the route: straight lines between the badges, so a badge's city is only named once it's earned */
+const route=s=>{if(s>=TIERS[5].at)return 5000;let a=0,u=0;for(const t of TIERS){if(s<t.at)return(u+(t.u-u)*Math.max(0,s-a)/(t.at-a))*1000;a=t.at;u=t.u}return 5000};
+const stop=v=>STOPS[Math.max(0,Math.min(25,Math.floor(v/200+1e-6)))],where=s=>stop(route(s));
 const track=s=>`<div class="track" aria-hidden="true">${TIERS.map((t,i)=>{const a=i?TIERS[i-1].at:0;return `<i style="--c:${t.c};--f:${Math.max(0,Math.min(100,(s-a)/(t.at-a)*100))}%"></i>`}).join('')}</div>`;
-const nextUp=s=>{const n=nextTier(s);return n?`Next badge: ${n.n}, ${fmt(n.at)}`:'You made it to the North Pole'};
 /* the highest the score got, after n questions. A badge counts once you reach it, even if you drop back later. */
 const peak=(n=G.picks.length)=>{let t=0,m=0;for(const p of G.picks.slice(0,n)){t+=paid(p);m=Math.max(m,t)}return m};
-const perfect=()=>G.picks.length===TOTAL&&G.picks.every(p=>p.ok&&(p.f!=null||p.t===4));
-const MAXBET=1000;/* setup.sql has the same limit */
-const FINAL='Final question',pos=()=>Math.max(0,Math.min(5000,score())),heat=b=>b>=800?4:b>=600?3:b>=400?2:b>=200?1:0;
-const WIN=[["Two hundred bucks. Don't spend it all at once.","That was the easiest one up there.","Lunch money.","The plane barely moved."],["Fine. Not exactly brave.","A start.","That covers gas."],["Now you're moving.","Solid pick.","Respectable."],["Big money.","That was a hard one.","Most people miss that."],["A thousand bucks. Nice.","That's how you win this.","Make it rain."]];
+const perfect=()=>G.picks.length===TOTAL&&G.picks.every(p=>p.ok)&&score()===4000;
+const MAXBET=1000;/* the last bet. setup.sql has the same limit */
+const FINAL='Final question',pos=()=>route(score()),heat=b=>b>=800?4:b>=600?3:b>=400?2:b>=200?1:0;
 let hold=0,shown='';const locked=()=>performance.now()<hold;
-function render(){clearInterval(tick);const k=G?G.phase+G.picks.length:view;if(k!==shown){shown=k;hold=performance.now()+(G?.phase==='res'?600:350)}document.body.className=FLIGHT.win?document.body.className:'';app.className=G?G.phase:view;scrollTo(0,0);G?({board,wager,clue,res,end})[G.phase]():view==='stats'?stats():home()}
+function render(){clearInterval(tick);const n=G?G.picks.filter(p=>p.ok!=null).length:0;if(!FLIGHT.t0||performance.now()>=FLIGHT.t0+FLIGHT.dur)FLIGHT.rf=FLIGHT.rt=G&&G.world?route(n?G.world[n-1]:0):null;const k=G?G.phase+G.picks.length:view;if(k!==shown){shown=k;hold=performance.now()+(G?.phase==='res'?600:350)}document.body.className=FLIGHT.win?document.body.className:'';app.className=G?G.phase:view;scrollTo(0,0);G?({board,wager,clue,res,end})[G.phase]():view==='stats'?stats():home()}
 const top_=()=>{const n=G.picks.filter(x=>x.ok!=null).length;return `<div class="bar"><div class="dots" aria-label="${n} of ${TOTAL} questions played">${Array.from({length:TOTAL},(_,i)=>{const p=G.picks[i];return `<i class="${i===ROUNDS?'fin ':''}${p&&p.ok!=null?(p.ok?'y':'n'):i===n?'now':''}"></i>`}).join('')}</div>${homeBtn}${muteBtn()}<b id="tot">${fmt(score())}</b></div>`};
 const homeBtn='<button class="mute" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg></button>';
 /* Browsers keep old copies of the site's files for ten minutes. On the home screen, compare the copies in use with the ones
@@ -174,38 +175,42 @@ if(news.some(Boolean)&&!G&&!$('#tp')&&Date.now()-had>6e4){sessionStorage.setItem
 /* past midnight: load the new day wherever the player is, as long as they aren't mid-game */
 const freshDay=()=>{if(DAY!==today()&&!G)loadDay().then(()=>{if(!G)render();loadWorld()}).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden){freshDay();freshSite()}});
 function tester(){if(window.GLOBEARDY?.testMode)return;const d=document.createElement('div');d.className='tester';app.append(d);
+if(!TEST&&location.hash!=='#tester'){d.remove();return}
 if(TEST){d.innerHTML='<button class="alt">Leave test mode</button>';d.firstChild.onclick=()=>{flag(false);history.replaceState(null,'',location.pathname+location.search);location.reload()};return}
 d.innerHTML='<button class="alt">Tester password</button>';d.firstChild.onclick=()=>{d.innerHTML='<form><input id="tp" type="password" aria-label="Tester password" autocomplete="off" autocapitalize="none" placeholder="Password"><button class="big">Go</button></form><p class="small mid" role="status"></p>';$('#tp').focus();
 d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#tp').value.trim().toLowerCase()));if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===TESTER){flag(true);location.reload()}else d.querySelector('p').textContent='Wrong password'}}}
 /* tap to skip ahead */
 addEventListener('pointerdown',()=>{if(document.body.classList.contains('boost')&&FLIGHT.x(performance.now())>.12&&FLIGHT.x(performance.now())<1){SND.hush();FLIGHT.t0=performance.now()-FLIGHT.dur}});
 addEventListener('online',()=>sendGames());
-addEventListener('hashchange',()=>{if(location.hash==='#test'&&!TEST)location.reload()});
-function home(){freshDay();freshSite();FLIGHT.win=0;FLIGHT.idle=1;FLIGHT.set(0);app.innerHTML=`${LOGO}<p class="mid sub">Global jeopardy against the world</p><div class="win" data-pad="24">${muteBtn().replace('class="mute"','class="mute" style="top:0;right:-8px"')}</div>
-<p class="mid lead">How far can you make it?</p>
-${(()=>{const left=PERDAY-store.played,going=store.game&&store.game.phase!=='end';return(going?'<button class="big" id="cont">Keep playing</button>':left>0?'<button class="big" id="go">Play</button>':'<div class="big done">Done for today</div>')+(going&&left>0?'<button class="alt" id="go">New game</button>':'')+'<button class="alt" id="st">Your stats</button>'+`<p class="mid lead">${TEST?'Test mode. Unlimited games, scores aren\'t saved. ':left>0?`${left} ${left>1?'games':'game'} left today. `:''}New questions in ${untilNew()}.</p>`})()}${CFG.showEndingButton?'<button class="alt" id="peek">Watch the perfect ending</button>':''}`;tester();if($('#go'))$('#go').onclick=start;$('#st').onclick=()=>{SND.play('btn');view='stats';render()};tick=setInterval(freshDay,2e4);
+addEventListener('hashchange',()=>{if(location.hash==='#test'&&!TEST)location.reload();else if(!G)render()});
+const streak=()=>{const by=new Set([...store.days,...store.hist.map(x=>x.d)]);let n=0,k=by.has(DAY)?DAY:dayBefore(DAY);while(by.has(k)){n++;k=dayBefore(k)}return n};
+function home(){freshDay();freshSite();FLIGHT.win=0;FLIGHT.idle=1;FLIGHT.set(0);const g=store.game,going=g&&g.phase!=='end',done=!TEST&&!going&&store.played>=PERDAY,run=streak();
+app.innerHTML=`${LOGO}<p class="mid sub">Global trivia against the world</p><div class="win" data-pad="24">${muteBtn().replace('class="mute"','class="mute" style="top:0;right:-8px"')}</div>
+<p class="mid lead">${done?`New questions in ${untilNew()}`:'How far can you make it?'}</p>
+${going?'<button class="big" id="cont">Keep playing</button>':done?(g?'<button class="big" id="cont">See your result</button>':'<div class="big done">Done for today</div>'):'<button class="big" id="go">Play</button>'}<button class="alt" id="st">Your stats</button>${run?`<p class="mid lead">${run} day streak</p>`:''}${TEST?'<p class="mid small">Test mode. Unlimited games on random boards. Nothing is saved.</p>':''}${CFG.showEndingButton?'<button class="alt" id="peek">Watch the perfect ending</button>':''}`;tester();if($('#go'))$('#go').onclick=start;$('#st').onclick=()=>{SND.play('btn');view='stats';render()};tick=setInterval(freshDay,2e4);
 if($('#peek'))$('#peek').onclick=demo;if($('#cont'))$('#cont').onclick=()=>{if(store.game?.day!==today()){freshDay();return}G=store.game;SND.play('btn');render()}}
 /* Plays the perfect ending without a perfect game. Turn the button on or off in config.js, or open the site with #ending on the end of the address. */
 /* Your own history, kept on this device. The world ranking wipes daily, this doesn't. */
 let view='home';
-function stats(){FLIGHT.win=0;const H=store.hist,by={};for(const x of H)(by[x.d]=by[x.d]||[]).push(x);const days=Object.keys(by).sort().reverse(),T=x=>x.pf?SPACE:tierOf(Math.max(x.s,x.hi||0)),name=d=>d===DAY?'Today':new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
-const back=(d,n)=>new Date(Date.parse(d+'T12:00Z')-n*864e5).toISOString().slice(0,10);let run=0,k=by[DAY]?DAY:back(DAY,1);while(by[k]){run++;k=back(k,1)}
-const top=x=>Math.max(x.s,x.hi||0),best=H.reduce((a,x)=>!a||x.pf>a.pf||x.pf===a.pf&&top(x)>top(a)?x:a,null),right=H.reduce((a,x)=>a+x.ok,0);
-const row=x=>{const t=T(x);return `<div class="srow" style="--c:${t?t.c:'#5d7580'}"><span class="chip">${t?t.r:x.s<0?'Crashed':'No badge'}</span><b>${fmt(x.s)}</b><span class="small">${x.ok} of 6 right${x.st?'<br>'+esc(asPct(x.st)):''}</span></div>`};
-app.innerHTML=`<div class="bar">${LOGO}${homeBtn}${muteBtn()}</div><h2>Today</h2>${by[DAY]?by[DAY].map(row).join(''):'<p>Nothing yet. Go play.</p>'}<p class="small">${PERDAY-store.played>0&&!TEST?`${many(PERDAY-store.played,'game')} left. `:''}New questions in ${untilNew()}.</p>
+function stats(){FLIGHT.win=0;const H=store.hist,by={};for(const x of H)(by[x.d]=by[x.d]||[]).push(x);const days=Object.keys(by).sort().reverse(),T=x=>x.pf?SPACE:tierOf(x.hi),name=d=>d===DAY?'Today':new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+const run=streak();
+const top=x=>x.hi,best=H.reduce((a,x)=>!a||x.pf>a.pf||x.pf===a.pf&&top(x)>top(a)?x:a,null),right=H.reduce((a,x)=>a+x.ok,0);
+const row=x=>{const t=T(x);return `<div class="srow" style="--c:${t?t.c:'#5d7580'}"><span class="chip">${t?t.r:'No badge'}</span><b>${fmt(x.s)}</b><span class="small">${x.ok} of 6 right${x.w==null||x.w===x.s?'':`<br>${x.s>x.w?'Beat the world':'The world won'}`}</span></div>`};
+app.innerHTML=`<div class="bar">${LOGO}${homeBtn}${muteBtn()}</div><h2>Today</h2>${by[DAY]?by[DAY].map(row).join(''):'<p>Nothing yet. Go play.</p>'}<p class="small">New questions in ${untilNew()}.</p>
 ${H.length?`<h2>All time</h2><div class="nums"><div><b>${H.length}</b>${H.length===1?'game':'games'}</div><div><b>${run}</b>day streak</div><div><b>${Math.round(right/H.length/6*100)}%</b>right</div></div><p>Best trip: <strong>${T(best)?T(best).n:'the South Pole'}</strong>, ${fmt(top(best))}</p>
 <h2>Badges</h2><div class="badges">${[...TIERS,SPACE].map(t=>{const n=H.filter(x=>T(x)===t).length;return `<div class="${n?'':'off'}" style="--c:${t.c}"><b>${n}</b><span>${t.r}<br><small>${t.n}</small></span></div>`}).join('')}</div>
 ${days.filter(d=>d!==DAY).length?`<h2>Past days</h2>${days.filter(d=>d!==DAY).slice(0,30).map(d=>`<h3>${name(d)}</h3>${by[d].map(row).join('')}`).join('')}`:''}`:''}<p class="small">Saved on this device only.</p>`}
-function demo(){const d=Array.from({length:5},(_,i)=>[ALL[i].id]);G={demo:1,day:DAY,old:6000,deal:d,picks:[...d.map(r=>({c:r[0],t:4,ok:true,g:'x',raw:'x',qp:0})),{f:Object.keys(FINALS)[0],bet:1000,t:4,ok:true,g:'x',raw:'x',qp:0}],phase:'res'};FLIGHT.idle=0;FLIGHT.fly(4000,5000);render();SND.play('win',4);SND.play('fly',FLIGHT.dur,true);money(true,4)}
-function board(){FLIGHT.idle=0;const r=G.picks.length;if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark"><div class="shead"><h2>Round ${r+1}</h2>${(t=>t?`<span>${t} right now</span>`:'')(r?standing(score(),r):'')}</div>${track(score())}
-<div class="board">${G.deal[r].map((c,y)=>`<section class="cat"><h3>${esc(CATS[c].n)}</h3><div class="tiles">${V.map((v,t)=>store.asked.includes(c+'-'+t)?`<div class="tile gone" aria-label="You\'ve already had this one">$${v}</div>`:`<button class="tile t${t}" data-c="${c}" data-t="${t}" aria-label="${esc(CATS[c].n)} for $${v}" style="animation-delay:${(y+t)*28}ms">$${v}</button>`).join('')}</div></section>`).join('')}</div></div>`;
-app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});SND.play('pick',t);G.t0=Date.now();G.typed='';G.phase='clue';store.asked.push(c+'-'+t);store.asked=store.asked.slice(-6000);save();render()})}
+function demo(){const spare=ALL.filter(c=>c.id.startsWith('backup')).slice(0,5).map(c=>c.id);/* never today's questions */G={demo:1,day:DAY,old:3000,cats:spare,world:null,picks:[...spare.map((c,t)=>({c,t,ok:true,g:'x',raw:'x'})),{f:'backup:0',bet:1000,t:4,ok:true,g:'x',raw:'x'}],phase:'res'};FLIGHT.idle=0;FLIGHT.fly(4000,5000);render();SND.play('win',4);SND.play('fly',FLIGHT.dur,true);money(true,4)}
+/* One category a round. Pick how much it's worth to you: each amount works once a game. */
+function board(){FLIGHT.idle=0;const r=G.picks.length,c=G.cats[r],used=t=>G.picks.find(p=>p.t===t);if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark round"><div class="shead"><span>Round ${r+1}</span>${G.world&&r?`<span>The world has ${fmt(G.world[r-1])}</span>`:''}</div>
+<h2 class="mid">${esc(CATS[c].n)}</h2><div class="tiles">${V.map((v,t)=>{const u=used(t);return u?`<div class="tile gone ${u.ok?'y':'n'}" aria-label="${fmt(v)}, already used">${fmt(v)}</div>`:`<button class="tile t${t}" data-t="${t}" aria-label="${esc(CATS[c].n)} for ${fmt(v)}" style="animation-delay:${250+t*60}ms">${fmt(v)}</button>`}).join('')}</div></div>`;
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;G.picks.push({c,t,g:'',ok:null});SND.play('pick',t);G.t0=Date.now();G.typed='';G.phase='clue';save();render()})}
 /* The last question. The game picks the category, you pick how much to risk before you see it. */
 function wager(){FLIGHT.idle=0;const sc=score(),m=Math.min(sc,MAXBET),f=FINALS[G.final],broke=sc<=0;if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());G.bet=Math.min(m,G.bet??Math.round(m/200)*100);
 app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark wag"><h2 class="mid">${FINAL}</h2><div class="fcat">${esc(f.n)}</div>${broke?'<p class="mid">You have $0, so there\'s no bet this time.</p><button class="big" id="lock">Answer it</button></div>':`
 <p class="mid">How much will you bet?</p><div class="betv" id="bv" aria-live="polite"></div><input type="range" id="bet" min="0" max="${m}" step="100" value="${G.bet}" aria-label="Your bet">
 <div class="odds"><div class="y">Right, you end with<b id="oy"></b></div><div class="n">Wrong, you end with<b id="on"></b></div></div><button class="big" id="lock"></button></div>`}`;
-const go=(bet,o)=>{SND.play('lock',!broke&&bet===m);store.asked.push(G.final);G.picks.push(Object.assign({f:G.final,bet,t:heat(bet),g:'',ok:null},o));G.t0=Date.now();G.typed='';G.phase='clue';save();render()};
+const go=(bet,o)=>{SND.play('lock',!broke&&bet===m);G.picks.push(Object.assign({f:G.final,bet,t:heat(bet),g:'',ok:null},o));G.t0=Date.now();G.typed='';G.phase='clue';save();render()};
 if(broke){$('#lock').onclick=()=>go(0,{rescue:1});return}
 const up=()=>{$('#bv').textContent=fmt(G.bet);$('#oy').textContent=fmt(sc+G.bet);$('#on').textContent=fmt(sc-G.bet);$('#bet').style.setProperty('--p',G.bet/m*100+'%');$('#lock').textContent=G.bet?'Bet':'Play without a bet';save()};
 $('#bet').oninput=e=>{G.bet=+e.target.value;up();SND.play('bet',G.bet/m)};up();
@@ -215,41 +220,38 @@ function clue(){lastT=0;FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),num=/^\d
 const k=c=>`<button data-k="${c}">${c}</button>`,row=s=>`<div class="row">${[...s].map(k).join('')}`;
 app.innerHTML=top_()+`<div class="win"></div><div class="sheet ask ${p.f!=null?'fin':'t'+p.t}"><div id="time"><i></i></div><div class="q"><p>${label(p)}</p><h2>${esc(it.c)}</h2></div><div class="mini"><div id="sug"></div><div id="sec" role="timer"></div></div><div id="ans" aria-live="off"></div><div class="keys${num?' pad':''}">${num?row('123')+'</div>'+row('456')+'</div>'+row('789')+'</div><div class="row"><button class="w" data-k="del">Del</button>'+k('0')+'<button class="w go" data-k="enter">Enter</button></div>'
 :row('QWERTYUIOP')+'</div>'+row('ASDFGHJKL')+'</div>'+row('ZXCVBNM')+'<button class="w" data-k="del">Del</button></div><div class="row"><button class="sp" data-k=" ">Space</button><button class="w go" data-k="enter">Enter</button></div>'}</div></div>`;
-show();const run=()=>{const s=(Date.now()-G.t0)/1000;$('#time i').style.width=Math.max(0,100-s/SECS*100)+'%';const L=Math.max(0,Math.ceil(SECS-s));if(L!==lastT){lastT=L;if(L>0&&L<SECS){p.f!=null&&L>5?SND.play('beat'):SND.play(L<=5?'tick':'soft',L)}}$('#sec').textContent=L;if(s>=SECS)answer(1)};
+show();const run=()=>{const s=(Date.now()-G.t0)/1000;$('#time i').style.width=Math.max(0,100-s/SECS*100)+'%';const L=Math.max(0,Math.ceil(SECS-s));if(L!==lastT){lastT=L;if(L>0&&L<SECS){SND.play(L<=5?'tick':'soft',L)}}$('#sec').textContent=L;if(s>=SECS)answer(1)};
 if(Date.now()-G.t0>=SECS*1000)return answer(1);run();tick=setInterval(run,100)}
 function key(c){if(G?.phase!=='clue')return;if(c.length===1)c=c.normalize('NFD')[0];
 if(c==='enter'){if(G.typed.trim())answer();return}
 SND.play(c==='del'?'del':'key');
 if(c==='del')G.typed=G.typed.slice(0,-1);else if(G.typed.length<24&&/^[A-Za-z0-9 ]$/.test(c)&&(c!==' '||G.typed))G.typed+=c.toUpperCase();save();show()}
 function show(){$('#ans').textContent=G.typed;const f=fix(G.typed),b=$('#sug');b.innerHTML=f!==G.typed?`<button data-fix="1">${esc(f)}</button>`:''}
-function answer(buzzer){if(G.phase!=='clue')return;const p=G.picks.at(-1),old=score(),from=pos();p.raw=G.typed.trim();p.g=p.raw&&fix(p.raw,buzzer,item(p).a);p.buzzer=!!buzzer;p.ok=right(p.g,item(p).a);p.qp=Math.random();G.typed='';G.phase='res';
-if(G.picks.length===TOTAL){store.games++;store.best=store.best==null?score():Math.max(store.best,score());store.me=store.me||uid();if(!TEST)store.hist=[...store.hist,{d:G.day,s:score(),hi:peak(),ok:G.picks.filter(p=>p.ok).length,pf:perfect()?1:0,st:''}].slice(-800);store.pend.push({id:uid(),day:G.day,picks:G.picks.map(p=>p.f!=null?{ok:p.ok,bet:p.rescue?0:p.bet}:{t:p.t,ok:p.ok})});if(online&&!TEST)sendGames();else store.pend=[]}G.old=old;const big=p.ok&&p.t===4&&pos()>from&&!calm&&!!window.THREE;FLIGHT.fly(from,pos(),false,big,p.f==null?V[4]/(V[4]+BONUS):0);save();render();if(buzzer)SND.play('buzz');if(big)SND.play('boost',FLIGHT.dur,FLIGHT.mid);else{SND.play(p.ok?'win':'lose',!p.ok&&p.f==null?0:p.t);if(from!==pos())SND.play('fly',FLIGHT.dur,p.ok);if(worth(p)&&(p.ok||p.f!=null))money(p.ok,p.t)}}
-const label=p=>p.f!=null?FINAL+(p.rescue?', for bragging rights':', for '+fmt(p.bet)):`${esc(CATS[p.c].n)} for $${V[p.t]}`;
-const said=p=>!p.g?'Out of time, nothing typed':p.g.toLowerCase()!==p.raw?.toLowerCase()?`You typed ${esc(p.raw.toLowerCase())}, taken as ${esc(p.g)}`:`${p.buzzer?'Time ran out on':'You said'} ${esc(p.g.toLowerCase())}`;
-function res(){FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),last=G.picks.length===TOTAL,sc=score(),pf=perfect(),miss=!p.ok&&!worth(p)||p.f==null&&!p.ok,Q=p.f!=null?['']:p.ok?WIN[p.t]:[sc>0?`No money for that one. You still have ${fmt(sc)}.`:'No money for that one.'],live=FLIGHT.t0>0,big=live&&FLIGHT.big&&FLIGHT.x(performance.now())<1;if(!live)FLIGHT.set(pos());$('#boost').innerHTML=big?`<small>Correct</small><b>+${fmt(worth(p))}</b><p></p>`:'';if(big){document.body.classList.add('boost');rush=1;wakeFx()}
-app.innerHTML=top_()+`<div class="win" data-pad="${p.ok?160:118}"><div class="pop ${p.ok?'y':'n'}"><b>${miss?'Wrong':!worth(p)?'Right':p.ok?'+'+fmt(gain(p)):'-'+fmt(worth(p))}</b><p>${Q[Math.floor((p.qp||0)*Q.length)]}</p></div></div>
-<div class="card"><div class="tot"><span>Total</span><b id="tot2"></b></div><div id="trk">${track(sc)}</div><p id="loc" class="small"></p><div class="ansr"><span>${esc(it.c)}</span><h2>${esc(it.a[0])}</h2>${G.demo||p.ok&&p.g.toLowerCase()===p.raw.toLowerCase()?'':`<span>${said(p)}</span>`}</div><button class="big" id="nx">${last?'See where you landed':G.picks.length===ROUNDS?FINAL:'Round '+(G.picks.length+1)}</button></div>`;$('#nx').onclick=next;
-let stop='',phase='';const fast=n=>{const s=where(FLIGHT.at(n)),x=FLIGHT.x(n),ph=FLIGHT.mid&&x>.7?'tail':'go',e=$('#boost');if(!e.firstChild)return;
-if(ph!==phase){if(ph==='tail'){e.innerHTML='<small>Tailwind bonus</small><b>+$200</b><p></p>';FLIGHT.kick=n;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),400)}phase=ph;stop=''}
-if(s!==stop){stop=s;e.querySelector('p').innerHTML=`<span>${esc(s[0].toUpperCase()+s.slice(1))}</span>`}};
-let done=0;const count=()=>{const n=performance.now(),f=n>=FLIGHT.t0+FLIGHT.dur,was=G.old??sc,v=Math.round((was+(sc-was)*FLIGHT.k(n))/10)*10;$('#tot').textContent=$('#tot2').textContent=fmt(f?sc:v);if(big&&!f)fast(n);if(!f)$('#loc').textContent=FLIGHT.from===FLIGHT.to?(sc<=0?'Stuck at the South Pole':'Circling '+where(sc)):'Over '+where(FLIGHT.at(n));else if(!done){done=1;
+function answer(buzzer){if(G.phase!=='clue')return;const p=G.picks.at(-1),old=score(),from=pos();p.raw=G.typed.trim();p.g=p.raw&&fix(p.raw,buzzer,item(p).a);p.buzzer=!!buzzer;p.ok=right(p.g,item(p).a);G.typed='';G.phase='res';
+if(G.picks.length===TOTAL){store.me=store.me||uid();if(!TEST)store.hist=[...store.hist,{d:G.day,s:score(),hi:peak(),ok:G.picks.filter(p=>p.ok).length,pf:perfect()?1:0,w:G.world?G.world[ROUNDS]:null}].slice(-800);store.pend.push({id:uid(),day:G.day,picks:G.picks.map(p=>p.f!=null?{ok:p.ok,bet:p.rescue?0:p.bet}:{t:p.t,ok:p.ok})});if(online&&!TEST)sendGames();else store.pend=[]}G.old=old;if(G.world){const n=G.picks.length;FLIGHT.rf=route(n>1?G.world[n-2]:0);FLIGHT.rt=route(G.world[n-1])}const big=p.ok&&p.t===4&&pos()>from&&!calm&&!!window.THREE;FLIGHT.fly(from,pos(),false,big);save();render();if(buzzer)SND.play('buzz');if(big)SND.play('boost',FLIGHT.dur,FLIGHT.mid);else{SND.play(p.ok?'win':'lose',!p.ok&&p.f==null?0:p.t);if(from!==pos())SND.play('fly',FLIGHT.dur,p.ok);if(worth(p)&&(p.ok||p.f!=null))money(p.ok,p.t)}}
+const label=p=>p.f!=null?FINAL+(p.rescue||!p.bet?'':' for '+fmt(p.bet)):`${esc(CATS[p.c].n)} for ${fmt(V[p.t])}`;
+const said=p=>p.raw?`${p.buzzer?'Time ran out on':'You said'} ${esc(p.raw.toLowerCase())}`:'Out of time';
+function res(){FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),last=G.picks.length===TOTAL,sc=score(),pf=perfect(),miss=!p.ok&&!worth(p)||p.f==null&&!p.ok,pc=share(G.picks.length,p.f!=null?0:p.t),live=FLIGHT.t0>0,big=live&&FLIGHT.big&&FLIGHT.x(performance.now())<1;if(!live)FLIGHT.set(pos());$('#boost').innerHTML=big?`<small>Correct</small><b>+${fmt(worth(p))}</b><p></p>`:'';if(big){document.body.classList.add('boost');rush=1;wakeFx()}
+app.innerHTML=top_()+`<div class="win" data-pad="${p.ok?160:118}"><div class="pop ${p.ok?'y':'n'}"><b>${miss?'Wrong':!worth(p)?'Right':p.ok?'+'+fmt(worth(p)):'-'+fmt(worth(p))}</b><p></p></div></div>
+<div class="card"><div class="tot"><span>Total</span><b id="tot2"></b></div>${G.world?`<div class="tot them"><span>The world</span><b>${fmt(G.world[G.picks.length-1])}</b></div>`:''}<div id="trk">${track(G.old??sc)}</div><div class="ansr"><span>${esc(it.c)}</span><h2>${esc(it.a[0])}</h2>${G.demo||p.ok?'':`<span>${said(p)}</span>`}${pc?`<span class="small">${pc}</span>`:''}</div><button class="big" id="nx">${last?'See where you landed':G.picks.length===ROUNDS?FINAL:'Round '+(G.picks.length+1)}</button></div>`;$('#nx').onclick=next;
+let at='';const fast=n=>{const s=stop(FLIGHT.at(n)),e=$('#boost');if(e.firstChild&&s!==at){at=s;e.querySelector('p').innerHTML=`<span>${esc(s[0].toUpperCase()+s.slice(1))}</span>`}};
+let done=0;const count=()=>{const n=performance.now(),f=n>=FLIGHT.t0+FLIGHT.dur,was=G.old??sc,v=Math.round((was+(sc-was)*FLIGHT.k(n))/10)*10;$('#tot').textContent=$('#tot2').textContent=fmt(f?sc:v);if(big&&!f)fast(n);if(f&&!done){done=1;
 const T0=tierOf(peak(G.picks.length-1)),T1=tierOf(sc),up=T1&&(!T0||T1.at>T0.at)&&sc>was;$('#trk').innerHTML=track(sc);
-$('#loc').textContent=pf?'Past the North Pole. Last seen heading for the middle of the galaxy.':(sc<200?(was>sc?'Back at the South Pole':'Still at the South Pole'):(sc>was?'You made it to ':sc<was?'Pushed back to ':'Still at ')+where(sc))+'. '+nextUp(sc)+'.';
 document.body.classList.remove('boost');rush=0;const here=where(sc);
-if(T1&&sc>was&&!pf){const i=TIERS.indexOf(T1);$('.pop p').innerHTML=`<span class="arrive${up?' new':''}" style="--c:${T1.c}"><small>${up?'New badge: ':''}${T1.r}</small>${up?T1.n:esc(here[0].toUpperCase()+here.slice(1))}</span>${(e=>e?`<em>${e}</em>`:'')([up&&here.toLowerCase()!==T1.n.toLowerCase()?`Now at ${esc(here)}.`:'',gain(p)>worth(p)?'Includes a $200 tailwind bonus.':''].filter(Boolean).join(' '))}`;if(live){if(up)SND.play('badge',i);sparkle(T1.c,up?i:0)}}
+if(T1&&sc>was&&!pf){const i=TIERS.indexOf(T1);$('.pop p').innerHTML=`<span class="arrive${up?' new':''}" style="--c:${T1.c}"><small>${up?'New badge: ':''}${T1.r}</small>${up?T1.n:esc(here[0].toUpperCase()+here.slice(1))}</span>`;if(live){if(up)SND.play('badge',i);sparkle(T1.c,up?i:0)}}
 if(big){hold=performance.now()+400;FLIGHT.hit=n;SND.play('win',4);money(true,4);app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),500)}
 if(pf&&!FLIGHT.win){const fin=()=>{$('.pop').className='pop g';$('.pop b').textContent='Perfect game';$('.pop p').textContent='Past the North Pole and all the way out.';$('#tot2').classList.add('goldt')};FLIGHT.win=live?n:n-6e4;if(!live)fin();else{SND.play('rocket');const g=G,w=n,at=(ms,fn)=>setTimeout(()=>{if(G===g&&FLIGHT.win&&!FLIGHT.skipped)fn()},ms);FLIGHT.skipped=0;FLIGHT.finish=()=>{fin();money(true,4)};if(window.THREE&&!calm){at(1900,()=>{P=[]});at(17000,FLIGHT.finish)}else FLIGHT.finish()}}clearInterval(tick)}};count();if(!done)tick=setInterval(count,40)}
 function next(){const toEnd=G.picks.length===TOTAL,g0=G;if(toEnd&&!G.demo&&online&&sending){const b=$('#nx');b.disabled=true;b.textContent='Ranking you';Promise.race([sending,new Promise(r=>setTimeout(r,4000))]).then(()=>{if(G===g0&&G.phase==='res')leave()});return}leave()}
 function leave(){G.phase=G.picks.length===TOTAL?'end':G.picks.length===ROUNDS?'wager':'board';for(const m of P)m.life=Math.min(m.life,.45);fire=null;if(!G.demo)save();render();SND.play(G.phase==='end'?'end':G.phase==='wager'?'final':'deal',G.phase==='end'?beat(score(),TOTAL):0)}
-const finalLine=()=>{const p=G.picks[ROUNDS];return p.bet?(p.ok?`Right. You won ${fmt(p.bet)}`:`Wrong. You lost ${fmt(p.bet)}`):p.ok?'Right, but nothing was on the line':'Wrong, but nothing was on the line'};
-const finalSum=()=>{const p=G.picks[ROUNDS];return p.rescue?(p.ok?'bragging rights':'no bragging rights'):(p.ok?'+':'-')+fmt(p.bet)};
-function end(){FLIGHT.idle=0;setTimeout(()=>{const h=store.hist.at(-1);if(G&&!G.demo&&!TEST&&h&&!h.st&&h.d===G.day&&h.s===score()){h.st=standing(h.s,TOTAL)||(WORLD?'First today':'');keep()}},0);const sc=score(),b=beat(sc,TOTAL),st=standing(sc,TOTAL),n0=played(),a=crowd(TOTAL),bins=Array(21).fill(0),bi=x=>Math.max(0,Math.min(20,Math.round(x/350)));for(const[x,c]of a)bins[bi(x)]+=c;const mx=Math.max(1,...bins),pf=perfect();if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());if(pf&&!FLIGHT.win)FLIGHT.win=performance.now()-6e4;
-app.innerHTML=`<div class="bar">${LOGO}${homeBtn}${muteBtn()}<b>${fmt(sc)}</b></div><div class="win" data-fit="1"></div>${(()=>{const t=pf?SPACE:tierOf(peak()),n=nextTier(Math.max(sc,peak())),at=where(sc),low=t&&!pf&&tierOf(sc)!==t;return `<div class="award${pf?' gold':''}${t?'':' none'}" style="--c:${t?t.c:'#5d7580'}"><small>${pf?t.r:t?t.r+' badge':'No badge'}</small><b>${t?t.n:'The South Pole'}</b><span>${low?`${sc>0?'You reached it, then dropped back to':'You reached it, then lost it all. Back at'} ${at}. `:t&&!pf&&at.toLowerCase()!==t.n.toLowerCase()?`You finished past it, at ${at}. `:''}${pf?'You went past the North Pole. Almost nobody does.':n?`${fmt(n.at-sc)} short of ${n.r}, ${n.n}.`:'The end of the line, unless you play a perfect game.'}</span></div>`})()}<p class="lead">Against the world today</p><h1 class="huge" ${(st||'First today').length>7?'style="font-size:clamp(44px,14vw,96px)"':''}>${st||(online&&WORLD?'First today':'Score saved')}</h1><p style="margin-top:12px">${!n0?(online&&!WORLD?"Couldn't reach the world scores. Yours gets added next time you're online.":'Everyone else is chasing you.'):(()=>{const lo=a.reduce((s,[x,c])=>s+(x<sc?c:0),0),up=a.reduce((s,[x,c])=>s+(x>sc?c:0),0);return !up?'Nobody has beaten you today.':!lo?'Nobody has scored lower today.':/^Top/.test(st)?`That's better than ${100-parseInt(st.slice(4))}% of today's scores.`:`${100-parseInt(st.slice(7))}% of today's scores were higher.`;})()}${G.picks.every(p=>p.ok)&&sc<2500?' Six for six, but you played it too safe.':''}</p>
-<div ${n0?'':'hidden'}><div class="hist" role="img" aria-label="Spread of scores with yours marked">${bins.map((n,i)=>`<i class="${i===bi(sc)?'me':''}" style="height:${Math.max(i===bi(sc)?8:2,n/mx*100)}%"></i>`).join('')}</div><div class="ax"><span>$0</span><span>$3,500</span><span>$7,000</span></div><p class="small">Your score is the red bar, against ${online?'everyone who played today':'10,000 simulated players'}.</p></div>
-<section>${G.demo?'<p class="small mid">This was a preview, so it didn\'t count.</p>':'<button class="big" id="sh">Copy result</button>'}${store.played<PERDAY?`<button class="alt" id="ag">Play again${TEST?'':` (${PERDAY-store.played} left today)`}</button>`:`<p class="lead mid" style="margin-top:14px">That\'s both games for today. New questions in ${untilNew()}.</p>`}</section>
-${G.demo?'':`<section><h3>Your picks</h3><div class="path">${G.picks.slice(0,ROUNDS).map(p=>`<div class="tiles">${V.map((v,t)=>`<div class="cell ${t===p.t?(p.ok?'y':'n'):''}">${t===p.t?(p.ok?'+$'+gain(p):'$0'):''}</div>`).join('')}</div>`).join('')}<p class="small lastq">Final question</p><div class="cell ${G.picks[ROUNDS].ok?'y':'n'}">${finalLine()}</div></div>
-${G.picks.map(p=>`<div class="rev"><span class="small">${label(p)}</span><br>${esc(item(p).c)}<strong>${esc(item(p).a[0])}</strong>${p.ok?'':`<span class="small">${said(p)}</span>`}</div>`).join('')}</section>`}`;
-if($('#ag'))$('#ag').onclick=()=>{FLIGHT.win=0;start()};if($('#sh'))$('#sh').onclick=async()=>{const t=`Globeardy, ${new Date(G.day+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})}${st?': '+st:''}\n${G.picks.slice(0,ROUNDS).map(p=>V.map((_,t)=>t===p.t?(p.ok?'🟩':'🟥'):'⬜').join('')).join('\n')}\n${G.picks[ROUNDS].ok?'🟩':'🟥'} Final question${G.picks[ROUNDS].rescue?', '+finalSum():', bet '+fmt(G.picks[ROUNDS].bet)}\n${(()=>{const t=pf?SPACE:tierOf(peak());return t?`${t.e} ${t.r}: ${t.n}`:'🐧 Never left the South Pole'})()}, ${fmt(sc)}${CFG.site?'\n'+CFG.site:''}`;let m='Copied';SND.play('copy');try{await navigator.clipboard.writeText(t)}catch(e){m='Copy was blocked here'}const o=$('#toast');o.textContent=m;o.hidden=false;setTimeout(()=>o.hidden=true,2000)}}
+function end(){FLIGHT.idle=0;const sc=score(),st=standing(sc,TOTAL),n0=played(),a=crowd(TOTAL),pf=perfect(),w=G.world?G.world[ROUNDS]:null,d=w==null?0:sc-w;if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());if(pf&&!FLIGHT.win)FLIGHT.win=performance.now()-6e4;
+const big=w!=null&&d?fmt(Math.abs(d)):st||(online&&WORLD&&!n0?'First today':fmt(sc)),lead=w!=null&&d?(d>0?'You beat the world by':'The world beat you by'):w!=null?'You tied the world with':'Your score';
+const t=pf?SPACE:tierOf(peak()),n=nextTier(Math.max(sc,peak())),low=t&&!pf&&tierOf(sc)!==t,bins=Array(21).fill(0),bi=x=>Math.max(0,Math.min(20,Math.round(x/200)));for(const[x,c]of a)bins[bi(x)]+=c;const mx=Math.max(1,...bins);
+app.innerHTML=`<div class="bar">${LOGO}${homeBtn}${muteBtn()}<b>${fmt(sc)}</b></div><div class="win" data-fit="1"></div><div class="award${pf?' gold':''}${t?'':' none'}" style="--c:${t?t.c:'#5d7580'}"><small>${pf?t.r:t?t.r+' badge':'No badge'}</small><b>${t?t.n:'The South Pole'}</b><span>${low?`Then back to ${where(sc)}. `:''}${pf?'You went past the North Pole.':n?`${fmt(n.at-sc)} short of ${n.n.replace(/^The /,'the ')}.`:low?'':'Only a perfect game goes further.'}</span></div>
+<p class="lead mid">${big===st||big==='First today'?'Against the world':lead}</p><h1 class="huge mid" ${big.length>7?'style="font-size:clamp(44px,14vw,96px)"':''}>${big}</h1>${st&&big!==st?`<p class="lead mid under">${st} today</p>`:''}
+${n0>=20?`<div class="hist" role="img" aria-label="Spread of scores with yours marked">${bins.map((n,i)=>`<i class="${i===bi(sc)?'me':''}" style="height:${Math.max(i===bi(sc)?8:2,n/mx*100)}%"></i>`).join('')}</div><div class="ax"><span>$0</span><span>$2,000</span><span>$4,000</span></div>`:''}
+<section>${G.demo?'<p class="small mid">This was a preview, so it didn\'t count.</p>':'<button class="big" id="sh">Copy result</button>'}${TEST?'<button class="alt" id="ag">Play again</button>':`<p class="lead mid under">${streak()} day streak. New questions in ${untilNew()}.</p>`}</section>
+${G.demo?'':`<section>${G.picks.map((p,i)=>{const pc=share(i+1,p.f!=null?0:p.t);return `<div class="rev"><b class="cell ${p.ok?'y':'n'}">${p.f!=null?(p.bet?(p.ok?'+':'-')+fmt(p.bet):p.ok?'Right':'Wrong'):p.ok?'+'+fmt(V[p.t]):fmt(V[p.t])}</b><div><span class="small">${p.f!=null?FINAL+': '+esc(item(p).n):esc(CATS[p.c].n)}</span><br>${esc(item(p).c)}<strong>${esc(item(p).a[0])}</strong>${p.ok?'':`<span class="small">${said(p)}</span><br>`}${pc?`<span class="small">${pc}</span>`:''}</div></div>`}).join('')}</section>`}`;
+if($('#ag'))$('#ag').onclick=()=>{FLIGHT.win=0;start()};if($('#sh'))$('#sh').onclick=async()=>{const f=G.picks[ROUNDS],box=p=>p.ok?'🟩':'🟥',text=`Globeardy, ${new Date(G.day+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})}\n${pf?'Perfect game':w==null||!d?fmt(sc):d>0?`I beat the world by ${fmt(d)}`:`The world beat me by ${fmt(-d)}`}\n\n${G.picks.slice(0,ROUNDS).map(p=>`${box(p)} ${fmt(V[p.t])}`).join('\n')}\n${box(f)} Final${f.bet?', bet '+fmt(f.bet):''}\n\n${fmt(sc)}, ${pf?'past the North Pole':where(sc)}${streak()>1&&!TEST?`\n${streak()} day streak`:''}${CFG.site?'\n'+CFG.site.replace(/^https?:\/\/(www\.)?|\/$/g,''):''}`;let m='Copied';SND.play('copy');try{await navigator.clipboard.writeText(text)}catch(e){m='Copy was blocked here'}const o=$('#toast');o.textContent=m;o.hidden=false;setTimeout(()=>o.hidden=true,2000)}}
 
 /* ---- money: coins and bills for wins, burning bills for losses. Swipe through it. ---- */
 const fx=$('#fx'),cx=fx.getContext('2d');let P=[],fire=null,fxOn=0,fl=0,ptr=null;const rr=(a,b)=>a+Math.random()*(b-a);
@@ -293,5 +295,5 @@ $('#skip').onclick=()=>{if(!FLIGHT.win||FLIGHT.skipped)return;FLIGHT.skipped=1;F
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
 const boot=async d=>{try{await loadDay()}catch(e){app.innerHTML=`${LOGO}<p class="mid lead">Today's questions didn't load. Check your connection and refresh.</p>`;return}
 /* a refresh always lands on the home screen. A game in progress waits behind Keep playing. */
-const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.phase!=='end'&&g.day===DAY&&g.deal.flat().every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();loadWorld();sendGames();if(location.hash==='#ending'&&!G)demo()};hot?.ready?hot.ready(boot):boot(hot?.data);
+const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.day===DAY&&g.cats?.every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();loadWorld();sendGames();if(location.hash==='#ending'&&!G)demo()};hot?.ready?hot.ready(boot):boot(hot?.data);
 }

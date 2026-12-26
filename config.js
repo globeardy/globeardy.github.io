@@ -1,4 +1,4 @@
-/* Settings. The key is Supabase's publishable key, which is safe to be public: it can only call the two functions in setup.sql.
+/* Settings. The key is Supabase's publishable key, which is safe to be public: it can only call the functions in setup.sql.
    Leave url and key empty only for a test copy: it then ranks against made-up players. */
 window.GLOBEARDY = {
   url: 'https://rgjmgmzgyppcnqxsushu.supabase.co',

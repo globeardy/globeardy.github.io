@@ -1,5 +1,6 @@
 -- Globeardy scores. Run in Supabase (SQL editor). Safe to run again.
--- The public key can't read or write these tables. It can only call daily_stats and submit_daily.
+-- The public key can't read or write these tables. It can only call the functions at the bottom.
+-- The game uses play_stats and submit_play. The older daily_stats and submit_daily are only for the version-1 branch.
 -- Rankings are per day: every day starts from zero. Old games are kept in public.games but never ranked against.
 
 create table if not exists public.games (
@@ -98,3 +99,94 @@ revoke all on function public.daily_stats(date) from public;
 revoke all on function public.submit_daily(uuid, uuid, date, jsonb) from public;
 grant execute on function public.daily_stats(date) to anon, authenticated;
 grant execute on function public.submit_daily(uuid, uuid, date, jsonb) to anon, authenticated;
+
+-- ---- the current game: one category a round, each amount used once, one game a day ----
+create table if not exists public.plays (
+  id uuid primary key,
+  player uuid not null,
+  day date not null,
+  picks jsonb not null,
+  score int not null,
+  created_at timestamptz not null default now(),
+  unique (player, day)
+);
+-- Running counts, so ranking stays fast however many people play: scores after each question, and how many got each question right.
+create table if not exists public.play_tally (
+  day date not null, round smallint not null, score int not null, n bigint not null default 0,
+  primary key (day, round, score)
+);
+create table if not exists public.play_asked (
+  day date not null, round smallint not null, tier smallint not null, n bigint not null default 0, ok bigint not null default 0,
+  primary key (day, round, tier)
+);
+alter table public.plays enable row level security;
+alter table public.play_tally enable row level security;
+alter table public.play_asked enable row level security;
+revoke all on public.plays, public.play_tally, public.play_asked from anon, authenticated;
+
+-- Works out the score after each of the six questions, and refuses anything the game wouldn't allow.
+create or replace function public.play_totals(p_picks jsonb) returns int[]
+language plpgsql immutable set search_path = '' as $$
+declare total int := 0; totals int[] := '{}'; used int[] := '{}'; pick jsonb; tier int; bet int; good boolean;
+begin
+  if p_picks is null or jsonb_typeof(p_picks) <> 'array' or jsonb_array_length(p_picks) <> 6 then
+    raise exception 'bad game' using errcode = '22023';
+  end if;
+  for i in 0..5 loop
+    pick := p_picks -> i;
+    if jsonb_typeof(pick) <> 'object' or jsonb_typeof(pick -> 'ok') is distinct from 'boolean' then
+      raise exception 'bad pick' using errcode = '22023';
+    end if;
+    good := (pick ->> 'ok')::boolean;
+    if i < 5 then
+      if coalesce(pick ->> 't', '') !~ '^[0-4]$' then raise exception 'bad tile' using errcode = '22023'; end if;
+      tier := (pick ->> 't')::int;
+      if tier = any(used) then raise exception 'amount used twice' using errcode = '22023'; end if;
+      used := used || tier;
+      if good then total := total + (tier + 1) * 200; end if;
+    else
+      if coalesce(pick ->> 'bet', '') !~ '^[0-9]{1,4}$' then raise exception 'bad bet' using errcode = '22023'; end if;
+      bet := (pick ->> 'bet')::int;
+      if bet > least(total, 1000) or bet % 100 <> 0 then raise exception 'bad bet' using errcode = '22023'; end if;
+      total := total + case when good then bet else -bet end;
+    end if;
+    totals := totals || total;
+  end loop;
+  return totals;
+end $$;
+
+create or replace function public.play_stats(p_day date) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'games', coalesce((select sum(n) from public.play_tally where day = p_day and round = 6), 0),
+    'rounds', (select jsonb_agg(coalesce(
+        (select jsonb_agg(jsonb_build_array(t.score, t.n) order by t.score) from public.play_tally t where t.day = p_day and t.round = r), '[]'::jsonb) order by r)
+      from generate_series(1, 6) r),
+    'asked', coalesce((select jsonb_agg(jsonb_build_array(a.round, a.tier, a.n, a.ok) order by a.round, a.tier) from public.play_asked a where a.day = p_day), '[]'::jsonb));
+$$;
+
+-- Stores a finished game and returns how everyone else did that day. One game a day per player.
+create or replace function public.submit_play(p_game uuid, p_player uuid, p_day date, p_picks jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare before jsonb; totals int[]; added int; utc date := (now() at time zone 'utc')::date;
+begin
+  if p_game is null or p_player is null or p_day is null or p_day < utc - 2 or p_day > utc + 1 then
+    raise exception 'bad game' using errcode = '22023';
+  end if;
+  totals := public.play_totals(p_picks);
+  before := public.play_stats(p_day);
+  if exists (select 1 from public.plays g where g.id = p_game) then return before; end if;
+  insert into public.plays (id, player, day, picks, score) values (p_game, p_player, p_day, p_picks, totals[6]) on conflict do nothing;
+  get diagnostics added = row_count;
+  if added = 0 then raise exception 'one game a day' using errcode = '22023'; end if;
+  insert into public.play_tally as t (day, round, score, n)
+    select p_day, i, totals[i], 1 from generate_series(1, 6) i
+    on conflict (day, round, score) do update set n = t.n + 1;
+  insert into public.play_asked as a (day, round, tier, n, ok)
+    select p_day, i, case when i < 6 then (p_picks -> (i - 1) ->> 't')::int else 0 end, 1, case when (p_picks -> (i - 1) ->> 'ok')::boolean then 1 else 0 end from generate_series(1, 6) i
+    on conflict (day, round, tier) do update set n = a.n + 1, ok = a.ok + excluded.ok;
+  return before;
+end $$;
+
+revoke all on function public.play_totals(jsonb), public.play_stats(date), public.submit_play(uuid, uuid, date, jsonb) from public, anon, authenticated;
+grant execute on function public.play_stats(date), public.submit_play(uuid, uuid, date, jsonb) to anon, authenticated;

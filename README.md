@@ -1,20 +1,28 @@
 # Globeardy
 
-Trivia against the world. Five rounds, then one last question you bet on. You start at the South Pole and fly north as you win.
+Global trivia against the world. Everyone gets the same five categories and the same final question, once a day.
+
+Each round shows one category. Pick how much it's worth to you: $200, $400, $600, $800 or $1,000. Each amount works once a game. A wrong answer costs nothing, but the amount is gone. Then you bet up to $1,000 on the final question, the only money you can lose.
+
+You start at the South Pole and fly north as you win. The grey plane is the world: the middle score of everyone who played.
 
 | Finish with | You reach | Badge |
 | --- | --- | --- |
 | $200 | Argentina | Common |
-| $1,000 | Rio de Janeiro | Uncommon |
-| $2,000 | The Pyramids | Rare |
-| $3,000 | Mount Everest | Epic |
-| $4,000 | Tokyo | Legendary |
-| $5,000 | The North Pole | Mythic |
-| Every $1,000 question and the last one | The galaxy | Perfect game |
+| $800 | Rio de Janeiro | Uncommon |
+| $1,400 | The Pyramids | Rare |
+| $2,000 | Mount Everest | Epic |
+| $2,600 | Tokyo | Legendary |
+| $3,000 (all five right) | The North Pole | Mythic |
+| $4,000 (all five, then everything on the final) | The galaxy | Perfect game |
 
-A wrong answer pays nothing and costs nothing. Only the bet on the last question can be lost.
+A badge counts once you reach it, even if you lose the bet after. Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
 
-A right $1,000 answer pays a $200 bonus, the tailwind (`BONUS` in `game.js`, and the same number in `setup.sql`). Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
+The world's plane shows once 5 people have played that day (`FEW` in `game.js`). Until then it flies yesterday's scores. "% of the world got this right" shows once 10 people have tried that question.
+
+## Going back to the old version
+
+The first version (five categories a round, two games a day) is kept in the `version-1` branch, with its own questions and database functions, which still work. To go back, copy that branch over `main`.
 
 ## Changing things
 
@@ -26,7 +34,7 @@ Any file can be edited right on GitHub: open it, press the pencil, commit. The s
 | Database keys, site address | `config.js` |
 | Colours, sizes, layout | `style.css` |
 | Rules, timer, sounds, money, wording | `game.js` |
-| Earth, plane, rocket ending | `world.js` |
+| Earth, planes, rocket ending | `world.js` |
 
 There is no build step. To run it locally: `python3 -m http.server`, then open http://localhost:8000.
 
@@ -34,15 +42,21 @@ There is no build step. To run it locally: `python3 -m http.server`, then open h
 
 Every day has its own file, like `questions/2026-12-26.txt`. Players get the file for the date where they are.
 
-- 50 categories, a blank line between them. Each is a name, then five questions from $200 to $1,000: `question|answer|another answer to accept`
-- `=== ONE IN 8 BILLION ===`, then at least two last questions: `category|question|answer`
+- Five categories in playing order, a blank line between them. Each is a name, then five questions from $200 to $1,000: `question|answer|another answer to accept`
+- `=== FINAL QUESTION ===`, then one: `category|question|answer`
 - `=== WRONG GUESSES ===`, then wrong answers people are likely to type, so autocorrect doesn't turn them into the right one
 
-Players get two games a day, with 25 different categories in each. Everything starts over at midnight where they are: questions, games, best score and world ranking. If a day's file is missing or short, the game fills in from `questions/backup.txt`. Only add to the end of its category list, never reorder it.
+If a day's file is missing, the date picks a board from `questions/backup.txt`, the same one for everyone.
 
-To try things out, use the tester password on the home screen, or open the site with `#test` on the end of the address: unlimited games, and scores aren't saved.
+After changing questions, run `node tools/check.mjs`. How to write them is in `QUESTIONS_GUIDE.md`.
 
-After changing questions, run `node tools/check.mjs`.
+## Streaks
+
+A streak counts days played in a row and is kept in the player's browser, along with their stats. It doesn't follow them to another device.
+
+## Testing
+
+Open the site with `#tester` on the end of the address and enter the tester password: unlimited games on random boards, nothing saved. `#ending` plays the perfect ending.
 
 ## Setting up
 
@@ -51,5 +65,3 @@ After changing questions, run `node tools/check.mjs`.
 3. In this repo's settings, turn on Pages for the `main` branch.
 
 Scores are worked out in the database from what the player picked, so nobody can submit an impossible score. The answers do ship with the game, so someone determined can still look them up.
-
-To preview the perfect ending, add `#ending` to the address.
