@@ -295,5 +295,5 @@ $('#skip').onclick=()=>{if(!FLIGHT.win||FLIGHT.skipped)return;FLIGHT.skipped=1;F
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
 const boot=async d=>{try{await loadDay()}catch(e){app.innerHTML=`${LOGO}<p class="mid lead">Today's questions didn't load. Check your connection and refresh.</p>`;return}
 /* a refresh always lands on the home screen. A game in progress waits behind Keep playing. */
-const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.day===DAY&&g.cats?.every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();loadWorld();sendGames();window.booted=true;if(location.hash==='#ending'&&!G)demo();else if(window.early&&!G&&$('#go'))start()};hot?.ready?hot.ready(boot):boot(hot?.data);
+const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.day===DAY&&g.cats?.every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();hold=0;loadWorld();sendGames();window.booted=true;if(location.hash==='#ending'&&!G)demo();else if(window.early&&!G&&$('#go'))start()};hot?.ready?hot.ready(boot):boot(hot?.data);
 }
