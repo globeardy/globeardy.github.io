@@ -2,7 +2,7 @@
 
 Global trivia against the world. Everyone gets the same five categories and the same final question, once a day.
 
-Each round shows one category. Pick how much it's worth to you: $200, $400, $600, $800 or $1,000. Each amount works once a game. A wrong answer costs nothing, but the amount is gone. Then you bet up to $1,000 on the final question, the only money you can lose.
+All five categories show from the start. Each round, pick one that's left and how much it's worth to you: $200, $400, $600, $800 or $1,000. Each category and each amount works once a game. (`choose: false` in `config.js` goes back to one category at a time, in the day's order.) A wrong answer costs nothing, but the amount is gone. Then you bet up to $1,000 on the final question, the only money you can lose.
 
 You start at the South Pole and fly north as you win. The grey plane is the world: the middle score of everyone who played.
 

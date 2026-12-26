@@ -4,7 +4,7 @@ Everyone in the world gets the same board, once a day. Players are regular peopl
 
 **The file:** `questions/YYYY-MM-DD.txt`. Copy the shape of `questions/2026-12-26.txt` exactly: five categories in the order they're played, one final question, then wrong guesses.
 
-**How a game goes:** each round shows one category name. The player picks $200, $400, $600, $800 or $1,000 for it, and each amount can only be used once in the game. They never see the next category in advance. So every one of the five questions in every category gets played, and a $1,000 question has to be as hard in one category as in another.
+**How a game goes:** players see all five category names from the start. Each round they pick a category that's left and an amount that's left: $200, $400, $600, $800 or $1,000. Every category and every amount gets used exactly once. So every one of the five questions in every category gets played, and a $1,000 question has to be as hard in one category as in another.
 
 **Categories (5):** mix them up. Each day has one about screens (movies, TV), one about food or everyday life, one about places, history or art, one about science, nature or words, and one about games, sports or music. Never two that are close, like Tea and Coffee. **Name them plainly.** The name says exactly what the questions are about: "Music", "Hockey", "Ancient Egypt", "Horror movies", "Bread". Never a joke, pun, slang or phrase. Narrow subjects are good, clever names are not. Worldwide, with a little Canada. Don't bring a category back within three weeks.
 
