@@ -64,7 +64,6 @@ body.space{--bg:#060b1e;--ink:#fff;--soft:#26305c;--mute:#c5cdee;transition:back
 .q.res b{font-weight:900;font-size:clamp(64px,21vw,120px);line-height:.95;letter-spacing:-.02em;display:block}
 .right .big{background:#fff;color:#08252e}.wrong .big{background:#fff;color:#08252e}
 .huge{font-weight:900;white-space:nowrap;font-size:clamp(56px,18.5vw,120px);line-height:.88;letter-spacing:-.02em}
-.hist{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:22px}.hist i{flex:1;background:var(--soft);border-radius:4px 4px 0 0;min-height:3px}.hist i.me{background:#d4184a}
 .ax{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:4px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .path{display:grid;gap:6px;margin:12px 0}.path .tiles{gap:6px}.cell{height:38px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-size:13px}
 .cell.y{background:var(--ok);color:#fff}.cell.n{background:#d4184a;color:#fff}
@@ -116,6 +115,10 @@ body.boost{--bg:#13235c;transition:background .35s}body.boost #app{opacity:0;poi
 @media(min-width:1000px){.choose{padding:20px 20px 22px}.catb{min-height:56px;font-size:22px}.choose .tile{height:68px}}
 @media(max-height:660px) and (max-width:999px){.cats{gap:5px;margin-bottom:8px}.catb{min-height:44px;font-size:18px}.choose .tile{height:48px}}
 @media(max-height:500px) and (min-width:640px){.cats{gap:4px;margin-bottom:6px}.catb{min-height:38px;font-size:16px}.choose .tile{height:42px}}
-/* where you landed in the world */
-.end .of{font-size:20px;margin:22px 0 4px}
-@media(min-width:1000px){.end .huge{margin-top:40px}.end .award{margin-top:22px}}
+/* the result: how many players you beat, and where you are on everyone's curve */
+.end .win{height:min(38vw,190px)}.rank{text-align:center;margin-top:2px}.rank h1{line-height:1}.rank span{display:block;font-size:clamp(22px,6vw,30px);line-height:1.15}.rank b{display:block;font-weight:400;font-size:clamp(56px,16vw,84px);line-height:1;letter-spacing:-.02em;white-space:nowrap;margin:0 0 6px}.rank b.pc{font-size:clamp(96px,29vw,150px);line-height:.95;font-variant-numeric:tabular-nums}
+.curve{margin:8px 0 2px}.plot{position:relative;height:clamp(96px,26vw,140px);margin:30px 24px 0}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.plot .rest{fill:#174c5b}.plot .ln{fill:none;stroke:#8fe0fb;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.me{position:absolute;bottom:0;width:4px;margin-left:-2px;background:#ff4f6d;border-radius:2px;min-height:4px}.me::before{content:'';position:absolute;top:-8px;left:-6px;width:16px;height:16px;border-radius:50%;background:#ff4f6d;box-shadow:0 0 0 3px var(--bg)}.me b{position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);background:#d4184a;color:#fff;font-family:var(--d);font-weight:400;font-size:16px;line-height:1;padding:5px 10px 6px;border-radius:8px}
+.curve .ax{margin:0 24px;border-top:2px solid #ffffff55;padding-top:6px;color:#a9c6cf}.curve .ax span{width:0;display:flex;justify-content:center}
+.end .award{padding:12px 18px 14px;margin:16px 0 18px}.end .award small{font-size:15px}.end .award b{font-size:clamp(26px,7.4vw,38px);margin:0 0 4px}
+@media(min-width:1000px){.end .win{height:auto}.rank{margin-top:22px}}
