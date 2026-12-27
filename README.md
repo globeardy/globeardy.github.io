@@ -18,7 +18,7 @@ You start at the South Pole and fly north as you win. The grey plane is the worl
 
 A badge counts once you reach it, even if you lose the bet after. Badges are `TIERS` in `game.js`. The stops are `STOPS` in `game.js` and `ROUTE` in `world.js`, in the same order.
 
-The world's plane and the result screen only ever use today's scores, starting with the first finished game of the day. If nobody else has finished yet, you fly alone and the result screen says you're the first today. "% of the world got this right" shows once 10 people have tried that question.
+Until 5 other people have finished that day (`FEW` in `game.js`), the grey plane and the result screen use 10,000 simulated players instead, and say so. Then they switch to today's real scores. `ease` in `game.js` sets how good the simulated players are. "% of the world got this right" shows once 10 people have tried that question.
 
 ## Going back to the old version
 
