@@ -15,7 +15,24 @@ Everyone in the world gets the same board, once a day. Players are regular peopl
 - $800: about half.
 - $1,000: about one in three. A real deep cut, but one people have heard of once they see the answer.
 
-**The final question (1):** use the first line of `questions/finals.txt` and delete that line from the file. When it's empty, write a new one. Players see the category, bet up to $1,000, then get the question. One in three to one in two people should get it, so the bet is worth making. The best ones are things everyone has heard of but has to dig for: the capital of Australia, the hottest planet, the last tsar. Everyone should have a guess. Never obscure for its own sake.
+**The difficulty ladder.** Every day has to feel exactly as hard as the days before it. This comes from the first eight sets (December 26 to January 2, 1,000 questions). Hold every new question up against it.
+
+| Amount | What it is | Questions that are right for it |
+| --- | --- | --- |
+| $200 | The first thing anyone would say about the subject. A kid could get it. | He cut off part of his ear (Van Gogh). The yellow part of an egg (Yolk). |
+| $400 | Still a household name, one step past the obvious. | The English city the Beatles came from (Liverpool). The Windy City (Chicago). |
+| $600 | Everyone has heard of it, but you have to pull up the exact name. | The big island the boot of Italy looks like it's kicking (Sicily). The sacred river in India (Ganges). |
+| $800 | You'd know it if you have any interest in the subject. | The indoor cycling track with steep sides (Velodrome). The rock so full of air it can float (Pumice). |
+| $1,000 | You've heard the word, but it's a real dig. | The instrument you play without touching it (Theremin). The meringue dessert named after a ballerina (Pavlova). |
+
+- **Too hard, even for $1,000:** Garum, Lapsang souchong, Somnambulism, BackRub, PaRappa, Aku, Barbary macaque. If most people wouldn't recognise the answer after seeing it, it's out.
+- **Too easy for $800:** how many years a golden anniversary is, or the colour of a plane's black box. If most people would answer right away, it's a $400.
+- **The amount measures how many people know it, not how tricky the wording is.** Clues stay just as plain at $1,000. They average about 36 characters at $200, 39 at $400 to $600, 40 at $800 and 45 at $1,000, because a harder answer earns a slightly more helpful clue.
+- **Judge it for a regular person anywhere, not a fan.** A $200 in Star Trek has to be as easy as a $200 in Fruit. If a subject can't give you a real $200 and $400, drop the subject.
+- **Check across, not just down.** When a day is written, read all 25 of the $200 questions in a row, then all the $400s, and so on. Any that stands out as harder or easier than the rest gets moved or replaced. Then do the same against the last two days.
+- **Between two amounts, give it the higher one.** In the first 14 real games people got 57% of the $200s, 71% of the $400s, 29% of the $600s, 7% of the $800s and none of the $1,000s, so nothing may drift harder.
+
+**The final question (1):** use the first line of `questions/finals.txt` that doesn't repeat a question in any day file or `backup.txt`. Delete that line, and any repeats you skipped, from the file. When it's empty, write a new one. Players see the category, bet up to $1,000, then get the question. One in three to one in two people should get it, so the bet is worth making. The best ones are things everyone has heard of but has to dig for: the capital of Australia, the hottest planet, the last tsar. Everyone should have a guess. Never obscure for its own sake.
 
 **Every question**
 - Is new. No question from any earlier file or `backup.txt` ever comes back, even reworded. No answer from the last 5 days either.
@@ -30,5 +47,7 @@ Everyone in the world gets the same board, once a day. Players are regular peopl
 **Fact checking:** look up anything you aren't completely sure of, and every $1,000 and final question. If you can't confirm it, replace it.
 
 **Wrong guesses (300 or more):** wrong answers people will actually type, all lower case, separated by commas. Autocorrect uses this list so a real wrong answer isn't turned into the right one. Always include real words or names spelled close to an answer. Never list something that should count as right. Starting from the list in an earlier file and adding to it is fine.
+
+**Look for repeats** with `node tools/check.mjs --repeats YYYY-MM-DD`. It lists every earlier question with the same answer as one of that day's. The same fact asked again, in any words, has to be replaced. The same answer from a different angle is fine if it wasn't used in the last 5 days.
 
 **Finish with** `node tools/check.mjs`. It must pass before anything is pushed.
