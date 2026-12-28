@@ -24,7 +24,7 @@ BOARD=(mine.length>=MENU?mine:mix(ALL.filter(c=>c.id.startsWith('backup')),r)).s
 const randomBoard=()=>{const p=mix(ALL.filter(c=>!BOARD.includes(c.id)),Math.random).slice(0,MENU).map(c=>c.id),f=Object.keys(FINALS).filter(x=>x!==LAST);return[p,f[Math.floor(Math.random()*f.length)]]};
 const untilNew=()=>{const n=new Date(),m=Math.max(1,Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`};
 const LOGO=document.querySelector('.logo').outerHTML;
-const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=15,KEY='globeardy.v3'+(TEST?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
+const V=[200,400,600,800,1000],ROUNDS=5,TOTAL=6,SECS=20,KEY='globeardy.v3'+(TEST?'.test':''),app=document.getElementById('app'),$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-CA');
 let store={day:'',played:0,game:null,hist:[],days:[],pend:[],me:null};
 try{const had=localStorage.getItem(KEY);if(had)store=Object.assign(store,JSON.parse(had));else if(!TEST){/* first visit since the new rules: keep the streak and who you are */const o=JSON.parse(localStorage.getItem('globeardy.v2')||'{}');store.me=o.me||null;store.days=[...new Set((o.hist||[]).map(x=>x.d))]}}catch(e){}
