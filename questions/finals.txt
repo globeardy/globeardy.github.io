@@ -1,4 +1,3 @@
-Animals|The only mammal that can truly fly|Bat|bats
 Pilots|The first woman to fly alone across the Atlantic|Amelia Earhart|earhart|amelia
 Plants|The plant that snaps shut on bugs and eats them|Venus flytrap|venus fly trap|flytrap|fly trap
 Myths|The woman who opened a box and let out all the evil in the world|Pandora
