@@ -40,7 +40,7 @@ const FEW=100,others=()=>WORLD?WORLD.games-(WORLD.mine!=null?1:0):0,pool=()=>oth
 less=(l,mine)=>{const m=new Map(l);for(const x of mine)if(m.get(x)>0)m.set(x,m.get(x)-1);return[...m].filter(x=>x[1]>0)},
 crowd=round=>{const w=pool();if(!w)return[];const l=w.rounds[round-1];return round===TOTAL?less(l,w===EVER?EVER.own:w.mine!=null?[w.mine]:[]):l};
 /* "today" sits on your score, not on the players, when they come from every day */
-function rank(sc){const l=crowd(TOTAL),ever=!!EVER&&pool()===EVER,beat=ever?'Today you beat':'Better than',tail=ever?'of real players':'of real players today',n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
+function rank(sc){const l=crowd(TOTAL),ever=!!EVER&&pool()===EVER,beat=ever?'Today you beat':'Better than',tail=ever?'of players':'of players today',n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
 if(!n)return{l,n,lead:'',num:0,big:WORLD?'First today':fmt(sc),tail:WORLD?'':'Your score'};
 if(below===n)return{l,n,lead:beat,num:0,big:'everyone',tail:ever?'who has ever played':'so far today'};
 if(!below)return{l,n,lead:same?(ever?'Today you tied':'Tied with'):beat,num:same?pc(same):0,big:(same?pc(same):0)+'%',tail};
