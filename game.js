@@ -34,20 +34,19 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},
 const CFG=Object.assign({url:'',key:'',site:'',showEndingButton:false},window.GLOBEARDY),online=!!(CFG.url&&CFG.key);if(!CFG.site&&online)CFG.site=location.origin+location.pathname.replace(/index\.html$/,'');
 /* WORLD is today's real games, EVER is every real game so far. Nobody is ever ranked against made-up scores. */
 let WORLD=null,EVER=null;
-/* Who you're compared to: today's players once FEW others have finished, everyone who has ever played until then.
-   Your own games never count as your rivals. Null when the scores can't be reached. */
-const FEW=100,less=(l,mine)=>{const m=new Map(l);for(const x of mine)if(m.get(x)>0)m.set(x,m.get(x)-1);return[...m].filter(x=>x[1]>0)},
-others=()=>WORLD?WORLD.games-(WORLD.mine!=null?1:0):0,pool=()=>others()>=FEW||!EVER?WORLD:EVER,
-crowd=round=>{const w=pool();if(!w)return[];const l=w.rounds[round-1];return round===TOTAL?less(l,w===EVER?EVER.own:w.mine!=null?[w.mine]:[]):l};
-function rank(sc){const l=crowd(TOTAL),ever=pool()===EVER,tail=ever?'of real players so far':'of real players today',n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
-if(!n)return{l,n,lead:'',num:0,big:fmt(sc),tail:'Your score'};
-if(below===n)return{l,n,lead:'Better than',num:0,big:'everyone',tail:ever?'so far':'so far today'};
+/* The result screen only ever compares you to today's players, and your own game doesn't count as a rival. The plane you race
+   uses today's games once FEW others have finished, and every game ever played until then. */
+const FEW=100,others=()=>WORLD?WORLD.games-(WORLD.mine!=null?1:0):0,pool=()=>others()>=FEW||!EVER?WORLD:EVER,
+crowd=round=>{if(!WORLD)return[];const l=WORLD.rounds[round-1];return round===TOTAL&&WORLD.mine!=null?l.map(([x,c])=>[x,x===WORLD.mine?c-1:c]).filter(x=>x[1]>0):l};
+function rank(sc){const l=crowd(TOTAL),tail='of real players today',n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
+if(!n)return{l,n,lead:'',num:0,big:WORLD?'First today':fmt(sc),tail:WORLD?'':'Your score'};
+if(below===n)return{l,n,lead:'Better than',num:0,big:'everyone',tail:'so far today'};
 if(!below)return{l,n,lead:same?'Tied with':'Better than',num:same?pc(same):0,big:(same?pc(same):0)+'%',tail};
 return{l,n,lead:'Better than',num:pc(below),big:pc(below)+'%',tail}}
 /* The curve of everyone's scores with you on it. Real scores, smoothed. */
 function curve(l,sc){const top=4000,all=[...l,[sc,1]],n=all.reduce((a,x)=>a+x[1],0),m=all.reduce((a,x)=>a+x[0]*x[1],0)/n,sd=Math.sqrt(all.reduce((a,x)=>a+x[1]*(x[0]-m)**2,0)/n),h=Math.max(190,Math.min(420,1.06*sd*n**-.2)),k=(x,c)=>Math.exp(-(((x-c)/h)**2)/2),at=x=>all.reduce((a,[v,c])=>a+c*(k(x,v)+k(x,-v)+k(x,2*top-v)),0),N=100,ys=Array.from({length:N+1},(_,i)=>at(i/N*top)),mx=Math.max(...ys);
 return{y:x=>at(x)/mx,line:ys.map((y,i)=>`${i?'L':'M'}${(i/N*1000).toFixed(1)} ${(100-y/mx*98).toFixed(2)}`).join('')}}
-/* The world you race: the middle score after each question, from the same games as the result screen. With no scores to
+/* The world you race: the middle score after each question. With no scores to
    go on, you fly alone. It's fixed when your game starts so the target doesn't move. */
 const middle=l=>{let n=0;for(const x of l)n+=x[1];let k=0;for(const[x,c]of[...l].sort((a,b)=>a[0]-b[0])){k+=c;if(k>=n/2)return x}return 0};
 const rival=()=>{const w=pool();return w?.games?w.rounds.map(middle):null};
@@ -59,7 +58,7 @@ const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abor
 const okStats=w=>w&&Number.isFinite(w.games)&&Array.isArray(w.asked)&&Array.isArray(w.rounds)&&w.rounds.length===TOTAL&&w.rounds.every(r=>Array.isArray(r)&&r.every(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])));
 const dayBefore=(d,n=1)=>new Date(Date.parse(d+'T12:00Z')-n*864e5).toISOString().slice(0,10);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-async function loadWorld(){if(!online)return;try{const d=DAY,own=store.hist.slice(0,store.hist.length-store.pend.length).map(x=>x.s),[w,all]=await Promise.all([rpc('play_stats',{p_day:d}),EVER?null:rpc('play_stats_all').catch(()=>null)]);if(d===DAY&&okStats(all)){all.own=own;EVER=all}if(!okStats(w)||d!==DAY)return;w.mine=store.pend.length?null:store.hist.filter(x=>x.d===d).at(-1)?.s??null;WORLD=w;
+async function loadWorld(){if(!online)return;try{const d=DAY,[w,all]=await Promise.all([rpc('play_stats',{p_day:d}),EVER?null:rpc('play_stats_all').catch(()=>null)]);if(d===DAY&&okStats(all))EVER=all;if(!okStats(w)||d!==DAY)return;w.mine=store.pend.length?null:store.hist.filter(x=>x.d===d).at(-1)?.s??null;WORLD=w;
 if(G&&!G.demo&&!G.picks.length&&!G.world){G.world=rival();if(G.world)FLIGHT.rf=FLIGHT.rt=0;save()}if(!$('#tp')&&!G)render()}catch(e){}}
 /* Finished games wait in store.pend until the database has them, so a dropped connection doesn't lose a score. */
 let sending=null;function sendGames(){if(!online||!store.pend.length)return Promise.resolve();return sending||(sending=(async()=>{while(store.pend.length){const g=store.pend[0];try{const w=await rpc('submit_play',{p_game:g.id,p_player:store.me,p_day:g.day||DAY,p_picks:g.picks});if(okStats(w)&&(g.day||DAY)===DAY)WORLD=w}catch(e){if(e.status!==400&&e.status!==422)break}store.pend.shift();keep()}})().finally(()=>sending=null))}
