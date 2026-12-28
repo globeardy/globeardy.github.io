@@ -200,3 +200,17 @@ end $$;
 
 revoke all on function public.play_totals(jsonb), public.play_stats(date), public.submit_play(uuid, uuid, date, jsonb) from public, anon, authenticated;
 grant execute on function public.play_stats(date), public.submit_play(uuid, uuid, date, jsonb) to anon, authenticated;
+
+-- Every finished game so far, all days together. Used until enough people have played today.
+create or replace function public.play_stats_all() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  with t as (select round, score, sum(n) as n from public.play_tally group by round, score)
+  select jsonb_build_object(
+    'games', coalesce((select sum(n) from t where round = 6), 0),
+    'rounds', (select jsonb_agg(coalesce(
+        (select jsonb_agg(jsonb_build_array(t.score, t.n) order by t.score) from t where t.round = r), '[]'::jsonb) order by r)
+      from generate_series(1, 6) r),
+    'asked', '[]'::jsonb);
+$$;
+revoke all on function public.play_stats_all() from public, anon, authenticated;
+grant execute on function public.play_stats_all() to anon, authenticated;

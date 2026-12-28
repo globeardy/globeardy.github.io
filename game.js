@@ -15,7 +15,7 @@ const MENU=25;/* five categories to pick from in each of the five rounds */
 const getDay=async n=>{const r=await fetch(`questions/${n}.txt`,{cache:'no-cache'});if(!r.ok)throw new Error('no file for '+n);const d=readDay(await r.text());if(d.cats.length<(n==='backup'?5:MENU)||!d.finals.length||d.cats.some(c=>c.q.length!==5||c.q.some(q=>!q.a[0]))||d.finals.some(q=>!q.a[0]))throw new Error('bad file '+n);return d};
 async function loadDay(){const n=today(),names=[n,'backup'],files=await Promise.all(names.map(x=>getDay(x).catch(()=>null)));if(!files[0]&&!files[1])throw new Error('no questions');if(G&&G.phase!=='end')return;/* never swap questions under a live game */
 ALL=[];CATS={};FINALS={};EXTRA=[];files.forEach((f,k)=>{if(!f)return;const id=names[k];EXTRA.push(...f.guesses);f.cats.forEach((c,i)=>{c.id=id+':'+i;CATS[c.id]=c;ALL.push(c)});f.finals.forEach((q,i)=>FINALS[id+':'+i]=q)});
-if(DAY!==n)WORLD=null;DAY=n;DICT=null;setBoard();if(store.day!==n){store.day=n;store.played=0;store.game=null;keep()}}
+if(DAY!==n)WORLD=EVER=null;DAY=n;DICT=null;setBoard();if(store.day!==n){store.day=n;store.played=0;store.game=null;keep()}}
 const seeded=t=>{let s=0;for(const c of t)s=Math.imul(s^c.charCodeAt(0),16777619)+7|0;return()=>{s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
 const mix=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function setBoard(){const mine=ALL.filter(c=>c.id.startsWith(DAY)),f=Object.keys(FINALS),own=f.filter(x=>x.startsWith(DAY)),r=seeded(DAY),spare=f.filter(x=>x.startsWith('backup'));
@@ -30,32 +30,27 @@ let store={day:'',played:0,game:null,hist:[],days:[],pend:[],me:null};
 try{const had=localStorage.getItem(KEY);if(had)store=Object.assign(store,JSON.parse(had));else if(!TEST){/* first visit since the new rules: keep the streak and who you are */const o=JSON.parse(localStorage.getItem('globeardy.v2')||'{}');store.me=o.me||null;store.days=[...new Set((o.hist||[]).map(x=>x.d))]}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},save=()=>{store.game=G;keep()};
 
-/* Stand-in crowd: 10,000 simulated players, used until FEW real people have finished today or if the database is unreachable.
-   It's always labelled as simulated on screen. `ease` is how easy each amount is, set so the scores look like the first real games. */
-const FIELD=(()=>{let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},n=()=>r()+r()+r()+r()+r()+r()-3,sg=x=>1/(1+Math.exp(-x));
-const ease=[1.2,.3,-.9,-2.1,-3.1],out=Array.from({length:TOTAL},()=>[]);
-for(let i=0;i<1e4;i++){const skill=n()*1.1;let left=[0,1,2,3,4],t=0;for(let k=0;k<ROUNDS;k++){const know=n()*1.2,want=2+know*1.5+n()*.8;let v=left[0];for(const x of left)if(Math.abs(x-want)<Math.abs(v-want))v=x;left=left.filter(x=>x!==v);if(r()<sg(ease[v]+skill+know))t+=V[v];out[k].push(t)}
-if(!t){out[ROUNDS].push(0);continue}
-const m=Math.min(1000,t),f=n()*1.2,bet=Math.round(m*Math.max(0,Math.min(1,.5+f*.4+n()*.25))/100)*100;out[ROUNDS].push(t+(r()<sg(skill+f-.5)?bet:-bet))}
-return out.map(a=>a.sort((x,y)=>x-y))})();
-const tally=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m]},SIM=FIELD.map(tally);
 /* Real scores. setup.sql creates the two database functions this calls. */
 const CFG=Object.assign({url:'',key:'',site:'',showEndingButton:false},window.GLOBEARDY),online=!!(CFG.url&&CFG.key);if(!CFG.site&&online)CFG.site=location.origin+location.pathname.replace(/index\.html$/,'');
-let WORLD=null;
-const FEW=5,others=()=>WORLD?WORLD.games-(WORLD.mine!=null?1:0):0,simmed=()=>!online||others()<FEW;
-const crowd=round=>{if(simmed())return SIM[round-1];const l=WORLD.rounds[round-1];/* you don't count as one of your own rivals */return round===TOTAL&&WORLD.mine!=null?l.map(([x,c])=>[x,x===WORLD.mine?c-1:c]).filter(x=>x[1]>0):l},played=()=>online?(WORLD?WORLD.games:0):1e4;
-/* How you did against everyone else today, or against the simulated players until FEW others have finished. */
-function rank(sc){const who=simmed()?'of simulated players':'of players today',l=crowd(TOTAL),n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
-if(below===n)return{l,n,lead:'Better than',num:0,big:'everyone',tail:simmed()?'simulated':'so far today'};
-if(!below)return{l,n,lead:same?'Tied with':'Better than',num:same?pc(same):0,big:(same?pc(same):0)+'%',tail:who};
-return{l,n,lead:'Better than',num:pc(below),big:pc(below)+'%',tail:who}}
+/* WORLD is today's real games, EVER is every real game so far. Nobody is ever ranked against made-up scores. */
+let WORLD=null,EVER=null;
+/* Who you're compared to: today's players once FEW others have finished, everyone who has ever played until then.
+   Your own games never count as your rivals. Null when the scores can't be reached. */
+const FEW=100,less=(l,mine)=>{const m=new Map(l);for(const x of mine)if(m.get(x)>0)m.set(x,m.get(x)-1);return[...m].filter(x=>x[1]>0)},
+others=()=>WORLD?WORLD.games-(WORLD.mine!=null?1:0):0,pool=()=>others()>=FEW||!EVER?WORLD:EVER,
+crowd=round=>{const w=pool();if(!w)return[];const l=w.rounds[round-1];return round===TOTAL?less(l,w===EVER?EVER.own:w.mine!=null?[w.mine]:[]):l};
+function rank(sc){const l=crowd(TOTAL),ever=pool()===EVER,tail=ever?'of real players so far':'of real players today',n=l.reduce((a,x)=>a+x[1],0),below=l.reduce((a,x)=>a+(x[0]<sc?x[1]:0),0),same=l.reduce((a,x)=>a+(x[0]===sc?x[1]:0),0),pc=x=>Math.max(1,Math.min(99,Math.round(x/n*100)));
+if(!n)return{l,n,lead:'',num:0,big:fmt(sc),tail:'Your score'};
+if(below===n)return{l,n,lead:'Better than',num:0,big:'everyone',tail:ever?'so far':'so far today'};
+if(!below)return{l,n,lead:same?'Tied with':'Better than',num:same?pc(same):0,big:(same?pc(same):0)+'%',tail};
+return{l,n,lead:'Better than',num:pc(below),big:pc(below)+'%',tail}}
 /* The curve of everyone's scores with you on it. Real scores, smoothed. */
 function curve(l,sc){const top=4000,all=[...l,[sc,1]],n=all.reduce((a,x)=>a+x[1],0),m=all.reduce((a,x)=>a+x[0]*x[1],0)/n,sd=Math.sqrt(all.reduce((a,x)=>a+x[1]*(x[0]-m)**2,0)/n),h=Math.max(190,Math.min(420,1.06*sd*n**-.2)),k=(x,c)=>Math.exp(-(((x-c)/h)**2)/2),at=x=>all.reduce((a,[v,c])=>a+c*(k(x,v)+k(x,-v)+k(x,2*top-v)),0),N=100,ys=Array.from({length:N+1},(_,i)=>at(i/N*top)),mx=Math.max(...ys);
 return{y:x=>at(x)/mx,line:ys.map((y,i)=>`${i?'L':'M'}${(i/N*1000).toFixed(1)} ${(100-y/mx*98).toFixed(2)}`).join('')}}
-/* The world you race: the middle score after each question today. Until FEW people have finished, it's the simulated players'.
-   It's fixed when your game starts so the target doesn't move. */
+/* The world you race: the middle score after each question, from the same games as the result screen. With no scores to
+   go on, you fly alone. It's fixed when your game starts so the target doesn't move. */
 const middle=l=>{let n=0;for(const x of l)n+=x[1];let k=0;for(const[x,c]of[...l].sort((a,b)=>a[0]-b[0])){k+=c;if(k>=n/2)return x}return 0};
-const rival=()=>(simmed()?SIM:WORLD.rounds).map(middle),them=()=>G.sim?'Simulated player':'The world';
+const rival=()=>{const w=pool();return w?.games?w.rounds.map(middle):null};
 /* how much of the world got a question right, once enough people have tried it */
 /* which row of the day's stats a pick counts toward */
 const slot=p=>p.f!=null?TOTAL:G.cats.length>ROUNDS?10+G.cats.indexOf(p.c):G.cats.indexOf(p.c)+1;
@@ -64,8 +59,8 @@ const rpc=async(fn,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abor
 const okStats=w=>w&&Number.isFinite(w.games)&&Array.isArray(w.asked)&&Array.isArray(w.rounds)&&w.rounds.length===TOTAL&&w.rounds.every(r=>Array.isArray(r)&&r.every(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])));
 const dayBefore=(d,n=1)=>new Date(Date.parse(d+'T12:00Z')-n*864e5).toISOString().slice(0,10);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-async function loadWorld(){if(!online)return;try{const d=DAY,w=await rpc('play_stats',{p_day:d});if(!okStats(w)||d!==DAY)return;w.mine=store.pend.length?null:store.hist.filter(x=>x.d===d).at(-1)?.s??null;WORLD=w;
-if(G&&!G.demo&&!G.picks.length&&(!G.world||G.sim)){G.world=rival();G.sim=FLIGHT.sim=simmed();FLIGHT.rf=FLIGHT.rt=0;save()}if(!$('#tp')&&!G)render()}catch(e){}}
+async function loadWorld(){if(!online)return;try{const d=DAY,own=store.hist.slice(0,store.hist.length-store.pend.length).map(x=>x.s),[w,all]=await Promise.all([rpc('play_stats',{p_day:d}),EVER?null:rpc('play_stats_all').catch(()=>null)]);if(d===DAY&&okStats(all)){all.own=own;EVER=all}if(!okStats(w)||d!==DAY)return;w.mine=store.pend.length?null:store.hist.filter(x=>x.d===d).at(-1)?.s??null;WORLD=w;
+if(G&&!G.demo&&!G.picks.length&&!G.world){G.world=rival();if(G.world)FLIGHT.rf=FLIGHT.rt=0;save()}if(!$('#tp')&&!G)render()}catch(e){}}
 /* Finished games wait in store.pend until the database has them, so a dropped connection doesn't lose a score. */
 let sending=null;function sendGames(){if(!online||!store.pend.length)return Promise.resolve();return sending||(sending=(async()=>{while(store.pend.length){const g=store.pend[0];try{const w=await rpc('submit_play',{p_game:g.id,p_player:store.me,p_day:g.day||DAY,p_picks:g.picks});if(okStats(w)&&(g.day||DAY)===DAY)WORLD=w}catch(e){if(e.status!==400&&e.status!==422)break}store.pend.shift();keep()}})().finally(()=>sending=null))}
 const beat=(sc,round)=>{let lo=0,eq=0,n=0;for(const[x,c]of crowd(round)){n+=c;if(x<sc)lo+=c;else if(x===sc)eq+=c}return n?Math.max(1,Math.min(99,Math.round((lo+eq/2)/n*100))):50};
@@ -99,7 +94,7 @@ const single=s=>s.split(' ').map(w=>w.length<4||/(ss|us|is)$/.test(w)?w:w.replac
 const right=(g,as)=>{g=norm(g);return !!g&&as.some(a=>{a=norm(a);return g.replace(/ /g,'')===a.replace(/ /g,'')||single(g)===single(a)})};
 let starting=false;
 async function start(){if(starting)return;SND.play('btn');starting=true;if(DAY!==today())try{await loadDay()}catch(e){}starting=false;if(store.played>=PERDAY||!BOARD.length){G=null;render();return}
-const[cats,final]=TEST?randomBoard():[BOARD,LAST];G={day:DAY,cats,picks:[],phase:'board',final,world:rival(),sim:simmed()};store.played++;loadWorld();save();render();SND.play('deal')}
+const[cats,final]=TEST?randomBoard():[BOARD,LAST];G={day:DAY,cats,picks:[],phase:'board',final,world:rival()};store.played++;loadWorld();save();render();SND.play('deal')}
 /* ---- sound: everything is synthesized here, no audio files ---- */
 const SND=(()=>{let A=null,out=null,nb=null,cp=null,verb=null,ir=null,on=true;try{on=localStorage.getItem('globeardy.mute')!=='1'}catch(e){}
 const setup=c=>{A=c;cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;const lg=c.createGain(),ws=c.createWaveShaper(),cv=new Float32Array(2049);lg.gain.value=1/3;for(let i=0;i<2049;i++)cv[i]=Math.tanh((i/1024-1)*3)*.95;ws.curve=cv;cp.connect(lg);lg.connect(ws);ws.connect(c.destination);ir=c.createBuffer(2,c.sampleRate*3.2,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6)}bus();nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
@@ -173,7 +168,7 @@ const perfect=()=>G.picks.length===TOTAL&&G.picks.every(p=>p.ok)&&score()===4000
 const MAXBET=1000;/* the last bet. setup.sql has the same limit */
 const FINAL='Final question',pos=()=>route(score()),heat=b=>b>=800?4:b>=600?3:b>=400?2:b>=200?1:0;
 let hold=0,shown='';const locked=()=>performance.now()<hold;
-function render(){clearInterval(tick);FLIGHT.sim=!!G?.sim;const n=G?G.picks.filter(p=>p.ok!=null).length:0;if(!FLIGHT.t0||performance.now()>=FLIGHT.t0+FLIGHT.dur)FLIGHT.rf=FLIGHT.rt=G&&G.world?route(n?G.world[n-1]:0):null;const k=G?G.phase+G.picks.length:view;if(k!==shown){shown=k;hold=performance.now()+(G?.phase==='res'?600:350)}document.body.className=FLIGHT.win?document.body.className:'';app.className=G?G.phase:view;scrollTo(0,0);G?({board,wager,clue,res,end})[G.phase]():view==='stats'?stats():home()}
+function render(){clearInterval(tick);const n=G?G.picks.filter(p=>p.ok!=null).length:0;if(!FLIGHT.t0||performance.now()>=FLIGHT.t0+FLIGHT.dur)FLIGHT.rf=FLIGHT.rt=G&&G.world?route(n?G.world[n-1]:0):null;const k=G?G.phase+G.picks.length:view;if(k!==shown){shown=k;hold=performance.now()+(G?.phase==='res'?600:350)}document.body.className=FLIGHT.win?document.body.className:'';app.className=G?G.phase:view;scrollTo(0,0);G?({board,wager,clue,res,end})[G.phase]():view==='stats'?stats():home()}
 const top_=()=>{const n=G.picks.filter(x=>x.ok!=null).length;return `<div class="bar"><div class="dots" aria-label="${n} of ${TOTAL} questions played">${Array.from({length:TOTAL},(_,i)=>{const p=G.picks[i];return `<i class="${i===ROUNDS?'fin ':''}${p&&p.ok!=null?(p.ok?'y':'n'):i===n?'now':''}"></i>`}).join('')}</div>${homeBtn}${muteBtn()}<b id="tot">${fmt(score())}</b></div>`};
 const homeBtn='<button class="mute" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg></button>';
 /* Browsers keep old copies of the site's files for ten minutes. On the home screen, compare the copies in use with the ones
@@ -214,7 +209,7 @@ function demo(){const spare=ALL.filter(c=>c.id.startsWith('backup')).slice(0,5).
 /* One category a round. Pick how much it's worth to you: each amount works once a game. */
 /* five new categories every round. Pick one, then an amount that's left. */
 function board(){FLIGHT.idle=0;const r=G.picks.length,of=c=>G.picks.find(p=>p.c===c),used=t=>G.picks.find(p=>p.t===t),left=(G.cats.length>ROUNDS?G.cats.slice(r*5,r*5+5):G.cats).filter(c=>!of(c));if(!left.includes(G.sel))G.sel=left.length===1?left[0]:null;if(!FLIGHT.busy(performance.now()))FLIGHT.set(pos());
-app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark choose"><div class="shead"><span id="ask"></span>${G.world&&r?`<span>${them()} has ${fmt(G.world[r-1])}</span>`:''}</div>
+app.innerHTML=top_()+`<div class="win"></div><div class="sheet dark choose"><div class="shead"><span id="ask"></span>${G.world&&r?`<span>The world has ${fmt(G.world[r-1])}</span>`:''}</div>
 <div class="cats">${left.map((c,i)=>`<button class="catb" data-c="${i}" style="animation-delay:${120+i*50}ms"><span>${esc(CATS[c].n)}</span></button>`).join('')}</div>
 <div class="tiles">${V.map((v,t)=>{const u=used(t);return u?`<div class="tile gone ${u.ok?'y':'n'}" aria-label="${fmt(v)}, already used">${fmt(v)}</div>`:`<button class="tile t${t}" data-t="${t}">${fmt(v)}</button>`}).join('')}</div></div>`;
 const show=()=>{const on=G.sel!=null;$('#ask').textContent=on?'Pick an amount':'Pick a category';app.querySelectorAll('[data-c]').forEach(b=>{const y=left[b.dataset.c]===G.sel;b.classList.toggle('sel',y);b.setAttribute('aria-pressed',y)});$('.tiles').classList.toggle('wait',!on);app.querySelectorAll('[data-t]').forEach(b=>b.disabled=!on)};show();
@@ -243,12 +238,12 @@ SND.play(c==='del'?'del':'key');
 if(c==='del')G.typed=G.typed.slice(0,-1);else if(G.typed.length<24&&/^[A-Za-z0-9 ]$/.test(c)&&(c!==' '||G.typed))G.typed+=c.toUpperCase();save();show()}
 function show(){$('#ans').textContent=G.typed;const f=fix(G.typed),b=$('#sug');b.innerHTML=f!==G.typed?`<button data-fix="1">${esc(f)}</button>`:''}
 function answer(buzzer){if(G.phase!=='clue')return;const p=G.picks.at(-1),old=score(),from=pos();p.raw=G.typed.trim();p.g=p.raw&&fix(p.raw,buzzer,item(p).a);p.buzzer=!!buzzer;p.ok=right(p.g,item(p).a);G.typed='';G.phase='res';
-if(G.picks.length===TOTAL){store.me=store.me||uid();if(!TEST)store.hist=[...store.hist,{d:G.day,s:score(),hi:peak(),ok:G.picks.filter(p=>p.ok).length,pf:perfect()?1:0,w:G.world&&!G.sim?G.world[ROUNDS]:null}].slice(-800);store.pend.push({id:uid(),day:G.day,picks:G.picks.map(p=>p.f!=null?{ok:p.ok,bet:p.rescue?0:p.bet}:{t:p.t,[G.cats.length>ROUNDS?'k':'c']:G.cats.indexOf(p.c),ok:p.ok})});if(online&&!TEST)sendGames();else store.pend=[]}G.old=old;if(G.world){const n=G.picks.length;FLIGHT.rf=route(n>1?G.world[n-2]:0);FLIGHT.rt=route(G.world[n-1])}const big=p.ok&&p.t===4&&pos()>from&&!calm&&!!window.THREE;FLIGHT.fly(from,pos(),false,big);save();render();if(buzzer)SND.play('buzz');if(big)SND.play('boost',FLIGHT.dur,FLIGHT.mid);else{SND.play(p.ok?'win':'lose',!p.ok&&p.f==null?0:p.t);if(from!==pos())SND.play('fly',FLIGHT.dur,p.ok);if(worth(p)&&(p.ok||p.f!=null))money(p.ok,p.t)}}
+if(G.picks.length===TOTAL){store.me=store.me||uid();if(!TEST)store.hist=[...store.hist,{d:G.day,s:score(),hi:peak(),ok:G.picks.filter(p=>p.ok).length,pf:perfect()?1:0,w:G.world?G.world[ROUNDS]:null}].slice(-800);store.pend.push({id:uid(),day:G.day,picks:G.picks.map(p=>p.f!=null?{ok:p.ok,bet:p.rescue?0:p.bet}:{t:p.t,[G.cats.length>ROUNDS?'k':'c']:G.cats.indexOf(p.c),ok:p.ok})});if(online&&!TEST)sendGames();else store.pend=[]}G.old=old;if(G.world){const n=G.picks.length;FLIGHT.rf=route(n>1?G.world[n-2]:0);FLIGHT.rt=route(G.world[n-1])}const big=p.ok&&p.t===4&&pos()>from&&!calm&&!!window.THREE;FLIGHT.fly(from,pos(),false,big);save();render();if(buzzer)SND.play('buzz');if(big)SND.play('boost',FLIGHT.dur,FLIGHT.mid);else{SND.play(p.ok?'win':'lose',!p.ok&&p.f==null?0:p.t);if(from!==pos())SND.play('fly',FLIGHT.dur,p.ok);if(worth(p)&&(p.ok||p.f!=null))money(p.ok,p.t)}}
 const label=p=>p.f!=null?FINAL+(p.rescue||!p.bet?'':' for '+fmt(p.bet)):`${esc(CATS[p.c].n)} for ${fmt(V[p.t])}`;
 const said=p=>p.raw?`${p.buzzer?'Time ran out on':'You said'} ${esc(p.raw.toLowerCase())}`:'Out of time';
 function res(){FLIGHT.idle=0;const p=G.picks.at(-1),it=item(p),last=G.picks.length===TOTAL,sc=score(),pf=perfect(),miss=!p.ok&&!worth(p)||p.f==null&&!p.ok,pc=share(slot(p),p.f!=null?0:p.t),live=FLIGHT.t0>0,big=live&&FLIGHT.big&&FLIGHT.x(performance.now())<1;if(!live)FLIGHT.set(pos());$('#boost').innerHTML=big?`<small>Correct</small><b>+${fmt(worth(p))}</b><p></p>`:'';if(big){document.body.classList.add('boost');rush=1;wakeFx()}
 app.innerHTML=top_()+`<div class="win" data-pad="${p.ok?160:118}"><div class="pop ${p.ok?'y':'n'}"><b>${miss?'Wrong':!worth(p)?'Right':p.ok?'+'+fmt(worth(p)):'-'+fmt(worth(p))}</b><p></p></div></div>
-<div class="card"><div class="tot"><span>Total</span><b id="tot2"></b></div>${G.world?`<div class="tot them"><span>${them()}</span><b>${fmt(G.world[G.picks.length-1])}</b></div>`:''}<div id="trk">${track(G.old??sc)}</div><div class="ansr"><span>${esc(it.c)}</span><h2>${esc(it.a[0])}</h2>${G.demo||p.ok?'':`<span>${said(p)}</span>`}${pc?`<span class="small">${pc}</span>`:''}</div><button class="big" id="nx">${last?'See where you landed':G.picks.length===ROUNDS?FINAL:'Round '+(G.picks.length+1)}</button></div>`;$('#nx').onclick=next;
+<div class="card"><div class="tot"><span>Total</span><b id="tot2"></b></div>${G.world?`<div class="tot them"><span>The world</span><b>${fmt(G.world[G.picks.length-1])}</b></div>`:''}<div id="trk">${track(G.old??sc)}</div><div class="ansr"><span>${esc(it.c)}</span><h2>${esc(it.a[0])}</h2>${G.demo||p.ok?'':`<span>${said(p)}</span>`}${pc?`<span class="small">${pc}</span>`:''}</div><button class="big" id="nx">${last?'See where you landed':G.picks.length===ROUNDS?FINAL:'Round '+(G.picks.length+1)}</button></div>`;$('#nx').onclick=next;
 let at='';const fast=n=>{const s=stop(FLIGHT.at(n)),e=$('#boost');if(e.firstChild&&s!==at){at=s;e.querySelector('p').innerHTML=`<span>${esc(s[0].toUpperCase()+s.slice(1))}</span>`}};
 let done=0;const count=()=>{const n=performance.now(),f=n>=FLIGHT.t0+FLIGHT.dur,was=G.old??sc,v=Math.round((was+(sc-was)*FLIGHT.k(n))/10)*10;$('#tot').textContent=$('#tot2').textContent=fmt(f?sc:v);if(big&&!f)fast(n);if(f&&!done){done=1;
 const T0=tierOf(peak(G.picks.length-1)),T1=tierOf(sc),up=T1&&(!T0||T1.at>T0.at)&&sc>was;$('#trk').innerHTML=track(sc);
@@ -311,5 +306,5 @@ $('#skip').onclick=()=>{if(!FLIGHT.win||FLIGHT.skipped)return;FLIGHT.skipped=1;F
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));
 const boot=async d=>{try{await loadDay()}catch(e){app.innerHTML=`${LOGO}<p class="mid lead">Today's questions didn't load. Check your connection and refresh.</p>`;return}
 /* a refresh always lands on the home screen. A game in progress waits behind Keep playing. */
-const g=d?.G&&!d.G.demo?d.G:store.game;store.game=g&&g.day===DAY&&g.cats?.every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();hold=0;loadWorld();sendGames();window.booted=true;if(location.hash==='#ending'&&!G)demo();else if(window.early&&!G&&$('#go'))start()};hot?.ready?hot.ready(boot):boot(hot?.data);
+const g=d?.G&&!d.G.demo?d.G:store.game;if(g?.sim){/* started against the old simulated players: fly alone instead */g.world=null;delete g.sim}store.game=g&&g.day===DAY&&g.cats?.every(c=>CATS[c])&&FINALS[g.final]?g:null;keep();render();hold=0;loadWorld();sendGames();window.booted=true;if(location.hash==='#ending'&&!G)demo();else if(window.early&&!G&&$('#go'))start()};hot?.ready?hot.ready(boot):boot(hot?.data);
 }
