@@ -1,4 +1,3 @@
-Chess|The only piece that can jump over other pieces|Knight|knights|horse
 Art|He painted the ceiling of the Sistine Chapel|Michelangelo
 Countries|The country that gave the Statue of Liberty to the United States|France
 Oceans|The biggest ocean in the world|Pacific|pacific ocean|the pacific
